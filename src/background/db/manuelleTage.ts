@@ -46,7 +46,8 @@ export async function ladeFehlendeUndManuelleTage(
 			dateKey: toZonedDateKey(row.datum),
 			abkuerzung: row.abkuerzung,
 			tourNumber: row.tourNumber
-		}))
+		})),
+		toZonedDateKey(new Date())
 	);
 	const vorschlaege = await ladePlanVorschlaege(employeeId, jahr, fehlendeKeys);
 

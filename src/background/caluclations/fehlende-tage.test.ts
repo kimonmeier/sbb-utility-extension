@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { SopreTourType } from '$background/api/types/sopretypes';
 import { findeFehlendeTage, istLeererTag } from './fehlende-tage';
 
+const HEUTE = '2026-12-31';
+
 const tour = (dateKey: string) => ({
 	dateKey,
 	abkuerzung: SopreTourType.UNBEKANNT,
@@ -32,8 +34,8 @@ describe('istLeererTag', () => {
 
 describe('findeFehlendeTage', () => {
 	it('findet nichts ohne erfasste Tage', () => {
-		expect(findeFehlendeTage([])).toEqual([]);
-		expect(findeFehlendeTage([leer('2026-03-02')])).toEqual([]);
+		expect(findeFehlendeTage([], HEUTE)).toEqual([]);
+		expect(findeFehlendeTage([leer('2026-03-02')], HEUTE)).toEqual([]);
 	});
 
 	it('meldet Luecken und leere Tage zwischen erstem und letztem Tag', () => {
@@ -44,19 +46,26 @@ describe('findeFehlendeTage', () => {
 			tour('2026-03-06')
 		];
 
-		expect(findeFehlendeTage(tage)).toEqual(['2026-03-02', '2026-03-04', '2026-03-05']);
+		expect(findeFehlendeTage(tage, HEUTE)).toEqual(['2026-03-02', '2026-03-04', '2026-03-05']);
 	});
 
 	it('sucht nicht vor dem ersten und nach dem letzten belegten Tag', () => {
 		const tage = [leer('2026-02-27'), tour('2026-03-01'), tour('2026-03-02'), leer('2026-03-03')];
 
-		expect(findeFehlendeTage(tage)).toEqual([]);
+		expect(findeFehlendeTage(tage, HEUTE)).toEqual([]);
 	});
 
 	it('kommt mit Monatswechseln zurecht', () => {
-		expect(findeFehlendeTage([tour('2026-02-27'), tour('2026-03-02')])).toEqual([
+		expect(findeFehlendeTage([tour('2026-02-27'), tour('2026-03-02')], HEUTE)).toEqual([
 			'2026-02-28',
 			'2026-03-01'
 		]);
+	});
+
+	it('meldet nur Tage vor heute; spaetere Luecken zaehlen als Arbeitstage', () => {
+		const tage = [tour('2026-03-01'), tour('2026-03-06')];
+
+		expect(findeFehlendeTage(tage, '2026-03-04')).toEqual(['2026-03-02', '2026-03-03']);
+		expect(findeFehlendeTage(tage, '2026-03-01')).toEqual([]);
 	});
 });

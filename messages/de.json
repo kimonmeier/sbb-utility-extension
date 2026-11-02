@@ -217,7 +217,7 @@
 
 	"fehlende_tage_title": "Fehlende Tage",
 	"fehlende_tage_count": "{count} Tage ohne Eintrag",
-	"fehlende_tage_hint": "Diese Tage fehlen im SopreWEB, zum Beispiel weil eine Tour nachträglich verschwunden ist. Die SBB rechnet im SAP trotzdem mit ihnen. Tragen Sie ein, was an diesen Tagen war, damit die Berechnung stimmt.",
+	"fehlende_tage_hint": "Diese Tage fehlen im SopreWEB, zum Beispiel weil eine Tour nachträglich verschwunden ist. Die SBB rechnet im SAP trotzdem mit ihnen. Tragen Sie ein, was an diesen Tagen war, damit die Berechnung stimmt. Künftige Tage ohne Eintrag zählen als Arbeitstage.",
 	"fehlende_tage_vorschlag": "Laut Linie: {label}",
 	"fehlende_tage_alle_vorschlaege": "Alle {count} Vorschläge der Linie übernehmen",
 	"fehlende_tage_typ": "Art des Tages",

@@ -22,8 +22,12 @@ export function istLeererTag(tag: ErfassterTag): boolean {
  * Sucht zwischen dem ersten und dem letzten erfassten Tag die Luecken. Davor
  * und danach wird nicht gesucht: dort fehlen die Tage nicht, sie sind schlicht
  * noch nicht publiziert (danach greift die Hochrechnung).
+ *
+ * Gemeldet werden nur Tage vor `heute`. Eine Luecke in der Zukunft zaehlt als
+ * Arbeitstag; die Berechnung belastet ohnehin nur RT, CT, Ferien und
+ * Abwesenheiten, ein leerer Tag aendert also nichts an den Konten.
  */
-export function findeFehlendeTage(tage: ErfassterTag[]): string[] {
+export function findeFehlendeTage(tage: ErfassterTag[], heute: string): string[] {
 	const relevante = tage.filter((tag) => !istLeererTag(tag));
 	if (relevante.length === 0) {
 		return [];
@@ -35,7 +39,11 @@ export function findeFehlendeTage(tage: ErfassterTag[]): string[] {
 	const letzter = sortiert[sortiert.length - 1];
 
 	const fehlend: string[] = [];
-	for (let dateKey = erster; dateKey <= letzter; dateKey = addDaysToDateKey(dateKey, 1)) {
+	for (
+		let dateKey = erster;
+		dateKey <= letzter && dateKey < heute;
+		dateKey = addDaysToDateKey(dateKey, 1)
+	) {
 		if (!belegt.has(dateKey)) {
 			fehlend.push(dateKey);
 		}

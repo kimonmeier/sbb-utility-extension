@@ -176,7 +176,7 @@
 
 	"fehlende_tage_title": "Giorni mancanti",
 	"fehlende_tage_count": "{count} giorni senza registrazione",
-	"fehlende_tage_hint": "Questi giorni mancano in SopreWEB, ad esempio perché un turno è scomparso successivamente. Le FFS li considerano comunque nel SAP. Inserisca cosa c'era in questi giorni, affinché il calcolo sia corretto.",
+	"fehlende_tage_hint": "Questi giorni mancano in SopreWEB, ad esempio perché un turno è scomparso successivamente. Le FFS li considerano comunque nel SAP. Inserisca cosa c'era in questi giorni, affinché il calcolo sia corretto. I giorni futuri senza registrazione contano come giorni lavorativi.",
 	"fehlende_tage_vorschlag": "Secondo la linea: {label}",
 	"fehlende_tage_alle_vorschlaege": "Applica tutte le {count} proposte della linea",
 	"fehlende_tage_typ": "Tipo di giorno",
