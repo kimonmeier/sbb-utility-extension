@@ -20,7 +20,8 @@ const BACKUP_TABLES: Record<string, SQLiteTable> = {
 	employeeFerienanspruch: schema.employeeFerienanspruch,
 	employeeArbeitsverhaeltnis: schema.employeeArbeitsverhaeltnis,
 	arbeitszeitManualKuerzungen: schema.arbeitszeitManualKuerzungen,
-	employeeLinie: schema.employeeLinie
+	employeeLinie: schema.employeeLinie,
+	appSettings: schema.appSettings
 };
 
 export async function resetDatabase(): Promise<void> {

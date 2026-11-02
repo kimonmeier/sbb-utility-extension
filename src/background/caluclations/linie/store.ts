@@ -17,6 +17,7 @@ import {
 import { erkenneLinie, type ErkennungsErgebnis, type ErkennungsTag } from './detection';
 import { hochrechnen } from './projection';
 import type { Wochenschema } from './types';
+import type { SopreTourType } from '$background/api/types/sopretypes';
 
 type JahrestourenplanRow = typeof jahrestourenplan.$inferSelect;
 
@@ -248,6 +249,52 @@ export async function ladeHochrechnungAlsTourRows(
 		depot: null,
 		lastEdited: null,
 		startTime: null,
-		endTime: null
+		endTime: null,
+		// Die Engine wertet die Quelle nicht aus; hochgerechnete Tage sind keine Handeintraege.
+		quelle: 'SYNC'
 	}));
+}
+
+export interface PlanVorschlag {
+	abkuerzung: SopreTourType | null;
+	tourNumber: number | null;
+}
+
+/**
+ * Was der Jahrestourenplan ueber die zugewiesene Linie fuer einzelne Tage
+ * vorsieht. Ohne Zuweisung, oder ausserhalb der Gueltigkeit des Plans, gibt es
+ * keinen Vorschlag.
+ */
+export async function ladePlanVorschlaege(
+	employeeId: string,
+	jahr: number,
+	dateKeys: string[]
+): Promise<Map<string, PlanVorschlag>> {
+	const vorschlaege = new Map<string, PlanVorschlag>();
+
+	const zuweisung = await db.query.employeeLinie.findFirst({
+		where: and(eq(employeeLinie.employee, employeeId), eq(employeeLinie.jahr, jahr))
+	});
+	if (!zuweisung) {
+		return vorschlaege;
+	}
+
+	const plan = await db.query.jahrestourenplan.findFirst({
+		where: eq(jahrestourenplan.id, zuweisung.plan)
+	});
+	if (!plan) {
+		return vorschlaege;
+	}
+
+	const schema = await ladeWochenschema(plan);
+	for (const dateKey of dateKeys) {
+		if (dateKey < schema.gueltigVon || dateKey > schema.gueltigBis) continue;
+
+		const [tag] = hochrechnen(schema, zuweisung.linie, dateKey, dateKey);
+		if (tag) {
+			vorschlaege.set(dateKey, { abkuerzung: tag.abkuerzung, tourNumber: tag.tourNumber });
+		}
+	}
+
+	return vorschlaege;
 }

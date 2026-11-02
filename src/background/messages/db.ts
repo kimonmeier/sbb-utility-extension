@@ -1,9 +1,15 @@
 import type { CalculationLogEntry } from '$background/caluclations/rules/types';
 import type { AccountId } from '$background/caluclations/types';
 import type { LinienZuweisungQuelle } from '$background/db/schema';
-import type { SopreDepot } from '$background/api/types/sopretypes';
+import type { SopreDepot, SopreTourType } from '$background/api/types/sopretypes';
+import type { FehlenderTag, ManuellerTag } from '$background/db/manuelleTage';
+import type { AppMode, AppModeSettings } from '$background/db/appSettings';
 
 type QueryRequest = {
+	GET_APP_MODE: {
+		payload: undefined;
+		response: { success: boolean; settings?: AppModeSettings; error?: string };
+	};
 	GET_EPMLOYEES: {
 		payload: undefined;
 		response: {
@@ -90,6 +96,15 @@ type QueryRequest = {
 			error?: string;
 		};
 	};
+	GET_FEHLENDE_TAGE: {
+		payload: { employeeId: string; jahr: number };
+		response: {
+			success: boolean;
+			fehlend?: FehlenderTag[];
+			manuell?: ManuellerTag[];
+			error?: string;
+		};
+	};
 	GET_VERFUEGBARE_JAHRE: {
 		payload: undefined;
 		response: { success: boolean; jahre?: number[]; error?: string };
@@ -141,8 +156,30 @@ export type QueryMessage = {
 }[QueryRequestType];
 
 type PostCommandRequest = {
+	SET_APP_MODE: {
+		/**
+		 * Im Einzelnutzer-Modus entweder einen vorhandenen Mitarbeiter als eigene
+		 * Person waehlen (selfEmployeeId) oder sich neu erfassen (neuerMitarbeiter).
+		 */
+		payload: {
+			mode: AppMode;
+			selfEmployeeId?: string;
+			neuerMitarbeiter?: { name: string; employeeIdentification: string; depot: SopreDepot };
+		};
+		response: { success: boolean; settings?: AppModeSettings; error?: string };
+	};
 	INSERT_EMPLOYEE: {
 		payload: { name: string; employeeIdentification: string; depot: SopreDepot };
+		response: { success: boolean; error?: string };
+	};
+	UPSERT_MANUELLER_TAG: {
+		/** Eine Tour mit tourNumber, sonst ein Kuerzel wie RT, CT oder Ferien. */
+		payload: {
+			employeeId: string;
+			dateKey: string;
+			abkuerzung: SopreTourType | null;
+			tourNumber: number | null;
+		};
 		response: { success: boolean; error?: string };
 	};
 	UPSERT_EMPLOYEE_FERIENANSPRUCH: {
@@ -176,6 +213,10 @@ export type PostCommandMessage = {
 type DeleteCommandRequest = {
 	DELETE_EMPLOYEE: {
 		payload: { employeeId: string };
+		response: { success: boolean; error?: string };
+	};
+	DELETE_MANUELLER_TAG: {
+		payload: { id: string };
 		response: { success: boolean; error?: string };
 	};
 	DELETE_EMPLOYEE_FERIENANSPRUCH: {

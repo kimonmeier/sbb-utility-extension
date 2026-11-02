@@ -12,6 +12,7 @@
 
 	const props: {
 		employeeId: string;
+		showBack?: boolean;
 	} = $props();
 
 	let employeeDetails: { id: string; name: string; employeeIdentification: string } | null =
@@ -33,13 +34,15 @@
 	});
 </script>
 
-<button
-	class="gap-1 duration-sbb ease-sbb text-neutral hover:text-primary mb-3 flex items-center text-sm font-medium transition-colors"
-	onclick={() => navigateTo('employees')}
->
-	<ChevronLeft size={18} />
-	{m.employee_detail_back()}
-</button>
+{#if props.showBack !== false}
+	<button
+		class="gap-1 duration-sbb ease-sbb text-neutral hover:text-primary mb-3 text-sm font-medium flex items-center transition-colors"
+		onclick={() => navigateTo('employees')}
+	>
+		<ChevronLeft size={18} />
+		{m.employee_detail_back()}
+	</button>
+{/if}
 
 {#if employeeDetails}
 	<PageHeader

@@ -8,6 +8,7 @@ import {
 import { SopreDepot, SopreTourType, type SopreMonthsRequest } from './types/sopretypes';
 import { sbbClient, toUserFacingSbbError } from './sbbclient';
 import { db } from '$background/db/db';
+import { ladeAppModeSettings } from '$background/db/appSettings';
 import { TRACKED_ACCOUNT_IDS } from '$background/caluclations/types';
 import {
 	addDaysToDateKey,
@@ -33,7 +34,15 @@ function todayInZurich(): string {
 export async function synchronizeTourenForAllEmployees(
 	api_token: string
 ): Promise<{ success: boolean; error?: string }> {
-	const employees = await db.query.employee.findMany();
+	const alleEmployees = await db.query.employee.findMany();
+
+	// Das Token gehoert dem angemeldeten Nutzer. Im Einzelnutzer-Modus darf es
+	// nur in seinen eigenen Mitarbeiter geschrieben werden.
+	const { mode, selfEmployeeId } = await ladeAppModeSettings();
+	const employees =
+		mode === 'EINZELNUTZER'
+			? alleEmployees.filter((entry) => entry.id === selfEmployeeId)
+			: alleEmployees;
 
 	const retVal: { success: boolean; error?: string } = { success: true };
 	for (const employee of employees) {
@@ -83,8 +92,15 @@ async function storeTourItems(
 		employeeId,
 		Array.from(uniqueTourItemsByDay.keys())
 	);
+
+	// Von Hand nachgetragene Tage (z. B. aus dem SopreWEB verschwundene Touren)
+	// gehen vor; der Nutzer kann sie loeschen, wenn wieder der Sync gelten soll.
+	const zuSynchronisieren = Array.from(uniqueTourItemsByDay.entries())
+		.filter(([day]) => existingTourenByDay.get(day)?.quelle !== 'MANUAL')
+		.map(([, item]) => item);
+
 	const processedTouren = await processTourenData(
-		Array.from(uniqueTourItemsByDay.values()),
+		zuSynchronisieren,
 		employeeId,
 		api_token,
 		existingTourenByDay

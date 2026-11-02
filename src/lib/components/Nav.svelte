@@ -1,15 +1,18 @@
 <script lang="ts">
-	import { MENU_ITEMS } from '$lib/constants/menu';
+	import { getMenuItems } from '$lib/constants/menu';
 	import { currentPage } from '$lib/stores/navigation';
+	import { einzelnutzerId } from '$lib/stores/appMode';
 	import Icon from './Icon.svelte';
+
+	const menuItems = $derived(getMenuItems($einzelnutzerId !== null));
 </script>
 
-<aside class="bg-base-100 border-base-300 fixed bottom-0 w-full border-t py-2">
+<aside class="bg-base-100 border-base-300 bottom-0 py-2 fixed w-full border-t">
 	<nav class="gap-2 flex flex-row items-center justify-center">
-		{#each MENU_ITEMS as item (item.page)}
+		{#each menuItems as item (item.page)}
 			{@const isActive = item.page === $currentPage.currentPage}
 			<button
-				class="gap-0.5 duration-sbb ease-sbb flex w-20 flex-col items-center rounded-2xl py-1.5 transition-all active:scale-90 {isActive
+				class="gap-0.5 duration-sbb ease-sbb w-20 rounded-2xl py-1.5 flex flex-col items-center transition-all active:scale-90 {isActive
 					? 'bg-primary/10 text-primary'
 					: 'text-neutral hover:bg-base-200'}"
 				onclick={item.action}

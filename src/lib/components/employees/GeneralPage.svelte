@@ -8,6 +8,7 @@
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import type { RowDefinition } from '$lib/components/ui/Table.types';
 	import { SopreDepot } from '$background/api/types/sopretypes';
+	import { getDepotLabel, normalisiereMitarbeiterId } from '$lib/utils/employee';
 
 	let employees: { id: string; name: string; employeeIdentification: string; depot: SopreDepot }[] =
 		$state([]);
@@ -57,10 +58,8 @@
 			return;
 		}
 
-		let upperCaseEmployeeId = employeeIdentification.toUpperCase();
-
-		let employeeIdPattern = /^(E|U)([0-9]{6})$/;
-		if (!employeeIdPattern.test(upperCaseEmployeeId)) {
+		const upperCaseEmployeeId = normalisiereMitarbeiterId(employeeIdentification);
+		if (!upperCaseEmployeeId) {
 			alertQueue.queue({ type: 'error', message: m.employee_error_invalid_id() });
 			return;
 		}
@@ -80,17 +79,6 @@
 				type: 'error',
 				message: m.employee_error_create({ error: result.error ?? '' })
 			});
-		}
-	}
-
-	function getDepotLabel(depot: SopreDepot): string {
-		switch (depot) {
-			case SopreDepot.UNBEKANNT:
-				return m.depot_unknown();
-			case SopreDepot.OLTEN:
-				return m.depot_olten();
-			default:
-				return depot;
 		}
 	}
 

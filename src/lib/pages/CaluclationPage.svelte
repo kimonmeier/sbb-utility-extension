@@ -4,10 +4,14 @@
 	import { fly } from 'svelte/transition';
 	import GeneralPage from '$lib/components/calculation/GeneralPage.svelte';
 	import DetailPage from '$lib/components/calculation/DetailPage.svelte';
+	import { einzelnutzerId } from '$lib/stores/appMode';
 </script>
 
 <div class="flex flex-col overflow-hidden">
-	{#if $currentPage.detailId}
+	{#if $einzelnutzerId}
+		<!-- Einzelnutzer sehen direkt sich selbst statt einer Liste. -->
+		<DetailPage employeeId={$einzelnutzerId} showBack={false} />
+	{:else if $currentPage.detailId}
 		{#key $currentPage.detailId}
 			<div
 				in:fly={{ x: 24, duration: DURATION_BASE }}

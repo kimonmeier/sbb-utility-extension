@@ -7,6 +7,7 @@
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import ExpertSettings from '$lib/components/settings/ExpertSettings.svelte';
 	import JahrestourenplanSettings from '$lib/components/settings/JahrestourenplanSettings.svelte';
+	import NutzungsmodusSettings from '$lib/components/settings/NutzungsmodusSettings.svelte';
 	import { alertQueue } from '$lib/stores/alert';
 	import { m } from '@/paraglide/messages.js';
 
@@ -53,7 +54,7 @@
 
 	<!-- Theme Settings -->
 	<div
-		class="card bg-base-200 border-base-300 duration-sbb ease-sbb hover:shadow-sbb-1 border shadow-sm transition-shadow"
+		class="card bg-base-200 border-base-300 duration-sbb ease-sbb hover:shadow-sbb-1 shadow-sm border transition-shadow"
 	>
 		<div class="card-body">
 			<h2 class="card-title">
@@ -87,7 +88,7 @@
 
 	<!-- Language Settings -->
 	<div
-		class="card bg-base-200 border-base-300 duration-sbb ease-sbb hover:shadow-sbb-1 border shadow-sm transition-shadow"
+		class="card bg-base-200 border-base-300 duration-sbb ease-sbb hover:shadow-sbb-1 shadow-sm border transition-shadow"
 	>
 		<div class="card-body">
 			<h2 class="card-title">
@@ -108,6 +109,8 @@
 			</div>
 		</div>
 	</div>
+
+	<NutzungsmodusSettings />
 
 	<JahrestourenplanSettings />
 

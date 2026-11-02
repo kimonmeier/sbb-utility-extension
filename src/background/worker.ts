@@ -53,6 +53,9 @@ async function initWorker() {
 			return await sendOffscreenMessage('IMPORT_DB_JSON', payload);
 		},
 		QUERY_DB: {
+			GET_APP_MODE: async () => {
+				return await sendOffscreenDataMessage('QUERY_DB', 'GET_APP_MODE');
+			},
 			GET_EPMLOYEES: async () => {
 				return await sendOffscreenDataMessage('QUERY_DB', 'GET_EPMLOYEES');
 			},
@@ -71,6 +74,9 @@ async function initWorker() {
 					'GET_EMPLOYEE_ARBEITSVERHAELTNIS',
 					payload
 				);
+			},
+			GET_FEHLENDE_TAGE: async (payload) => {
+				return await sendOffscreenDataMessage('QUERY_DB', 'GET_FEHLENDE_TAGE', payload);
 			},
 			GET_VERFUEGBARE_JAHRE: async () => {
 				return await sendOffscreenDataMessage('QUERY_DB', 'GET_VERFUEGBARE_JAHRE');
@@ -92,8 +98,14 @@ async function initWorker() {
 			}
 		},
 		INSERT_DB: {
+			SET_APP_MODE: async (payload) => {
+				return await sendOffscreenDataMessage('INSERT_DB', 'SET_APP_MODE', payload);
+			},
 			INSERT_EMPLOYEE: async (payload) => {
 				return await sendOffscreenDataMessage('INSERT_DB', 'INSERT_EMPLOYEE', payload);
+			},
+			UPSERT_MANUELLER_TAG: async (payload) => {
+				return await sendOffscreenDataMessage('INSERT_DB', 'UPSERT_MANUELLER_TAG', payload);
 			},
 			UPSERT_EMPLOYEE_FERIENANSPRUCH: async (payload) => {
 				return await sendOffscreenDataMessage(
@@ -119,6 +131,9 @@ async function initWorker() {
 		DELETE_DB: {
 			DELETE_EMPLOYEE: async (payload) => {
 				return await sendOffscreenDataMessage('DELETE_DB', 'DELETE_EMPLOYEE', payload);
+			},
+			DELETE_MANUELLER_TAG: async (payload) => {
+				return await sendOffscreenDataMessage('DELETE_DB', 'DELETE_MANUELLER_TAG', payload);
 			},
 			DELETE_EMPLOYEE_FERIENANSPRUCH: async (payload) => {
 				return await sendOffscreenDataMessage(

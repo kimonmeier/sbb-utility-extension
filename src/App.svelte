@@ -9,8 +9,11 @@
 	import type { Unsubscriber } from 'svelte/store';
 	import AlertManager from './lib/components/AlertManager.svelte';
 	import { DURATION_BASE, DURATION_FAST } from './lib/utils/motion';
+	import { appMode, loadAppMode, needsOnboarding } from './lib/stores/appMode';
+	import { m } from '@/paraglide/messages';
 
 	import Nav from '$lib/components/Nav.svelte';
+	import ModeOnboarding from '$lib/components/onboarding/ModeOnboarding.svelte';
 
 	// Pages
 	import HomePage from '$lib/pages/HomePage.svelte';
@@ -32,6 +35,14 @@
 		initializeTheme();
 
 		await initDatabaseAndMigrate();
+
+		const modeResult = await loadAppMode();
+		if (!modeResult.success) {
+			alertQueue.queue({
+				type: 'error',
+				message: m.mode_error_load({ error: modeResult.error ?? '' })
+			});
+		}
 	});
 
 	onDestroy(() => {
@@ -47,27 +58,35 @@
 			<main class="p-4 pb-20 flex-1 overflow-y-auto">
 				<!-- Page Content -->
 				<div class="max-w-4xl mx-auto">
-					{#key $currentPage.currentPage}
-						<div
-							in:fade={{ duration: DURATION_BASE, delay: DURATION_FAST }}
-							out:fade={{ duration: DURATION_FAST }}
-						>
-							{#if $currentPage.currentPage === 'home'}
-								<HomePage />
-							{:else if $currentPage.currentPage === 'employees'}
-								<EmployeePage />
-							{:else if $currentPage.currentPage === 'caluclations'}
-								<CaluclationPage />
-							{:else if $currentPage.currentPage === 'settings'}
-								<SettingsPage />
-							{/if}
-						</div>
-					{/key}
+					{#if !$appMode.loaded}
+						<!-- Bis der Modus bekannt ist, nichts zeigen statt kurz die falsche Navigation. -->
+					{:else if $needsOnboarding}
+						<ModeOnboarding />
+					{:else}
+						{#key $currentPage.currentPage}
+							<div
+								in:fade={{ duration: DURATION_BASE, delay: DURATION_FAST }}
+								out:fade={{ duration: DURATION_FAST }}
+							>
+								{#if $currentPage.currentPage === 'home'}
+									<HomePage />
+								{:else if $currentPage.currentPage === 'employees'}
+									<EmployeePage />
+								{:else if $currentPage.currentPage === 'caluclations'}
+									<CaluclationPage />
+								{:else if $currentPage.currentPage === 'settings'}
+									<SettingsPage />
+								{/if}
+							</div>
+						{/key}
+					{/if}
 				</div>
 			</main>
 
 			<!-- Navigation -->
-			<Nav />
+			{#if $appMode.loaded && !$needsOnboarding}
+				<Nav />
+			{/if}
 			<AlertManager />
 		</div>
 	{/key}

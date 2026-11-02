@@ -14,6 +14,9 @@ export type SBBUtilityTouren = typeof touren.$inferInsert;
 
 export type SBBUtilityZeitkontoSnapshot = typeof zeitkontenSnapshots.$inferInsert;
 
+/** Woher ein Tag stammt. MANUAL wird vom Sync nie ueberschrieben. */
+export type TourQuelle = 'SYNC' | 'MANUAL';
+
 export const touren = sqliteTable(
 	'assigned_touren',
 	{
@@ -35,7 +38,8 @@ export const touren = sqliteTable(
 		depot: text('depot').$type<SopreDepot>(),
 		lastEdited: integer('last_edited', { mode: 'timestamp' }),
 		startTime: integer('start_time', { mode: 'timestamp' }),
-		endTime: integer('end_time', { mode: 'timestamp' })
+		endTime: integer('end_time', { mode: 'timestamp' }),
+		quelle: text('quelle').$type<TourQuelle>().notNull().default('SYNC')
 	},
 	(table) => [unique().on(table.employee, table.datum)]
 );
@@ -213,3 +217,12 @@ export const hochrechnungTouren = sqliteTable(
 	},
 	(table) => [unique().on(table.employee, table.datum)]
 );
+
+/**
+ * Einfache Schluessel/Wert-Ablage fuer App-weite Einstellungen, z. B. den
+ * Nutzungsmodus. Liegt in der DB, damit sie mit Backup/Import mitwandert.
+ */
+export const appSettings = sqliteTable('app_settings', {
+	key: text('key').primaryKey(),
+	value: text('value').notNull()
+});

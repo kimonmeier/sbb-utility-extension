@@ -37,6 +37,16 @@ import {
 	ladeHochrechnungAlsTourRows
 } from './caluclations/linie/store';
 import { importiereJahrestourenplan } from './db/jahrestourenplan';
+import {
+	ladeFehlendeUndManuelleTage,
+	loescheManuellenTag,
+	speichereManuellenTag
+} from './db/manuelleTage';
+import {
+	istEinzelnutzerEingerichtet,
+	ladeAppModeSettings,
+	speichereAppModeSettings
+} from './db/appSettings';
 import { sendWorkerMessage } from './messages/messageSender';
 
 /**
@@ -139,6 +149,25 @@ createOffscreenListener({
 		}
 	},
 	QUERY_DB: {
+		GET_APP_MODE: async () => {
+			try {
+				return { success: true, settings: await ladeAppModeSettings() };
+			} catch (error) {
+				console.error('Error querying app mode:', error);
+				return { success: false, error: String(error) };
+			}
+		},
+		GET_FEHLENDE_TAGE: async (payload) => {
+			try {
+				return {
+					success: true,
+					...(await ladeFehlendeUndManuelleTage(payload.employeeId, payload.jahr))
+				};
+			} catch (error) {
+				console.error('Error querying fehlende Tage:', error);
+				return { success: false, error: String(error) };
+			}
+		},
 		GET_EPMLOYEES: async () => {
 			try {
 				const employees = await db.query.employee.findMany({
@@ -496,8 +525,54 @@ createOffscreenListener({
 		}
 	},
 	INSERT_DB: {
+		SET_APP_MODE: async (payload) => {
+			try {
+				if (payload.mode === 'CTF') {
+					await speichereAppModeSettings({ mode: 'CTF', selfEmployeeId: null });
+					return { success: true, settings: await ladeAppModeSettings() };
+				}
+
+				let selfEmployeeId = payload.selfEmployeeId ?? null;
+
+				if (payload.neuerMitarbeiter) {
+					const [neu] = await db
+						.insert(employee)
+						.values({
+							name: payload.neuerMitarbeiter.name,
+							employeeId: payload.neuerMitarbeiter.employeeIdentification,
+							depot: payload.neuerMitarbeiter.depot
+						})
+						.returning();
+					selfEmployeeId = neu.id;
+				} else if (selfEmployeeId) {
+					const vorhanden = await db.query.employee.findFirst({
+						where: eq(employee.id, selfEmployeeId)
+					});
+					if (!vorhanden) {
+						return { success: false, error: 'Mitarbeiter nicht gefunden' };
+					}
+				} else {
+					return { success: false, error: 'Keine eigene Person angegeben' };
+				}
+
+				// Weitere Mitarbeiter bleiben erhalten, werden aber im Einzelnutzer-
+				// Modus weder angezeigt noch synchronisiert.
+				await speichereAppModeSettings({ mode: 'EINZELNUTZER', selfEmployeeId });
+				return { success: true, settings: await ladeAppModeSettings() };
+			} catch (error) {
+				console.error('Error setting app mode:', error);
+				return { success: false, error: String(error) };
+			}
+		},
 		INSERT_EMPLOYEE: async (payload) => {
 			try {
+				if (await istEinzelnutzerEingerichtet()) {
+					return {
+						success: false,
+						error: 'Im Einzelnutzer-Modus koennen keine weiteren Mitarbeiter erfasst werden'
+					};
+				}
+
 				console.log('Inserting employee:', payload);
 
 				const newEmployee = await db
@@ -520,6 +595,15 @@ createOffscreenListener({
 				};
 			} catch (error) {
 				console.error('Error inserting employee:', error);
+				return { success: false, error: String(error) };
+			}
+		},
+		UPSERT_MANUELLER_TAG: async (payload) => {
+			try {
+				await speichereManuellenTag(payload);
+				return { success: true };
+			} catch (error) {
+				console.error('Error upserting manueller Tag:', error);
 				return { success: false, error: String(error) };
 			}
 		},
@@ -639,6 +723,15 @@ createOffscreenListener({
 				return { success: true };
 			} catch (error) {
 				console.error('Error deleting employee:', error);
+				return { success: false, error: String(error) };
+			}
+		},
+		DELETE_MANUELLER_TAG: async (payload) => {
+			try {
+				await loescheManuellenTag(payload.id);
+				return { success: true };
+			} catch (error) {
+				console.error('Error deleting manueller Tag:', error);
 				return { success: false, error: String(error) };
 			}
 		},

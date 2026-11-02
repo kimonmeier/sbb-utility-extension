@@ -6,6 +6,7 @@
 	import { selectedYear } from '$lib/stores/selectedYear';
 	import { onMount } from 'svelte';
 	import YearSelect from './YearSelect.svelte';
+	import FehlendeTage from './FehlendeTage.svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { ChevronLeft, Calculator } from '$lib/icons';
 	import type { AccountId } from '$background/caluclations/types';
@@ -13,6 +14,7 @@
 
 	const props: {
 		employeeId: string;
+		showBack?: boolean;
 	} = $props();
 
 	type Calculation = {
@@ -174,13 +176,15 @@
 	});
 </script>
 
-<button
-	class="gap-1 duration-sbb ease-sbb text-neutral hover:text-primary mb-3 text-sm font-medium flex items-center transition-colors"
-	onclick={() => navigateTo('caluclations')}
->
-	<ChevronLeft size={18} />
-	{m.calc_detail_back()}
-</button>
+{#if props.showBack !== false}
+	<button
+		class="gap-1 duration-sbb ease-sbb text-neutral hover:text-primary mb-3 text-sm font-medium flex items-center transition-colors"
+		onclick={() => navigateTo('caluclations')}
+	>
+		<ChevronLeft size={18} />
+		{m.calc_detail_back()}
+	</button>
+{/if}
 
 {#if employeeDetails && calculation}
 	<PageHeader
@@ -196,6 +200,11 @@
 	</div>
 
 	<div class="gap-4 mt-4 flex flex-col">
+		<FehlendeTage
+			employeeId={props.employeeId}
+			jahr={calculation.year}
+			onchange={() => loadCalculation($selectedYear)}
+		/>
 		<div class="bg-base-100 rounded-3xl p-4">
 			<h3 class="text-xl mb-4 w-full text-center">{m.calc_prognose_title()}</h3>
 			<div class="overflow-x-auto">

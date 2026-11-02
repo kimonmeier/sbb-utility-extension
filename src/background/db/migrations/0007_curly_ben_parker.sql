@@ -1,0 +1,1 @@
+ALTER TABLE `assigned_touren` ADD `quelle` text DEFAULT 'SYNC' NOT NULL;
