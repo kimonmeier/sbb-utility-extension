@@ -11,6 +11,8 @@ import { db } from '$background/db/db';
 import { TRACKED_ACCOUNT_IDS } from '$background/caluclations/types';
 import {
 	addDaysToDateKey,
+	jahreFuerSync,
+	jahrInZurich,
 	parseZonedDateTime,
 	toZonedDateKey
 } from '$background/caluclations/date-helper';
@@ -56,14 +58,27 @@ async function synchronizeTouren(
 	employeeIndentification: string,
 	api_token: string
 ) {
-	const tourenData = await fetchTourenYearDataOrThrow(api_token);
-	console.log('Fetched touren data from SBB API:', tourenData);
+	const jahre = jahreFuerSync();
+	const tourItems = await fetchTourItemsForYears(api_token, jahre);
 
-	const uniqueTourItemsByDay = buildUniqueTourItemsByDay(flattenTourItems(tourenData));
-	if (uniqueTourItemsByDay.size === 0) {
-		return;
+	const uniqueTourItemsByDay = buildUniqueTourItemsByDay(tourItems);
+	if (uniqueTourItemsByDay.size > 0) {
+		await storeTourItems(employeeId, api_token, uniqueTourItemsByDay);
 	}
 
+	await synchronizeZeitkonten(employeeId, api_token);
+
+	for (const jahr of jahre) {
+		await erkenneUndSpeichereLinie(employeeId, jahr);
+		await erzeugeHochrechnung(employeeId, jahr);
+	}
+}
+
+async function storeTourItems(
+	employeeId: string,
+	api_token: string,
+	uniqueTourItemsByDay: Map<number, TourItem>
+) {
 	const existingTourenByDay = await fetchExistingTourenByDay(
 		employeeId,
 		Array.from(uniqueTourItemsByDay.keys())
@@ -82,12 +97,6 @@ async function synchronizeTouren(
 			existingTourenByDay
 		);
 	}
-
-	await synchronizeZeitkonten(employeeId, api_token);
-
-	const currentYear = new Date().getFullYear();
-	await erkenneUndSpeichereLinie(employeeId, currentYear);
-	await erzeugeHochrechnung(employeeId, currentYear);
 }
 
 const TOUR_TYPE_BY_CODE: Record<string, SopreTourType> = {
@@ -183,16 +192,30 @@ async function processTourenData(
 	);
 }
 
-async function fetchTourenYearDataOrThrow(token: string): Promise<SopreMonthsRequest> {
-	const currentYear = new Date().getFullYear();
+/**
+ * Holt die Touren aller Jahre. Nur das laufende Jahr ist Pflicht: ist das
+ * Folgejahr noch nicht publiziert oder das Vorjahr nicht mehr abrufbar, wird
+ * es uebersprungen, statt den ganzen Sync scheitern zu lassen.
+ */
+async function fetchTourItemsForYears(token: string, jahre: number[]): Promise<TourItem[]> {
+	const laufendesJahr = jahrInZurich();
+	const items: TourItem[] = [];
 
-	try {
-		return await sbbClient.getYear(token, currentYear);
-	} catch (error) {
-		throw new Error(toUserFacingSbbError(error, 'Failed to fetch touren data from SBB API.'), {
-			cause: error
-		});
+	for (const jahr of jahre) {
+		try {
+			const tourenData = await sbbClient.getYear(token, jahr);
+			console.log(`Fetched touren data ${jahr} from SBB API:`, tourenData);
+			items.push(...flattenTourItems(tourenData));
+		} catch (error) {
+			const message = toUserFacingSbbError(error, 'Failed to fetch touren data from SBB API.');
+			if (jahr === laufendesJahr) {
+				throw new Error(message, { cause: error });
+			}
+			console.warn(`Skipping touren data for ${jahr}:`, message);
+		}
 	}
+
+	return items;
 }
 
 function buildUniqueTourItemsByDay(items: TourItem[]): Map<number, TourItem> {

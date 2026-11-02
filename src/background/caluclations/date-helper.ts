@@ -114,3 +114,38 @@ export function weekdayOfDateKey(dateKey: string): number {
 export function daysBetweenDateKeys(from: string, to: string): number {
 	return toUtcDayNumberFromDateKey(to) - toUtcDayNumberFromDateKey(from);
 }
+
+/** Anfang und Ende eines Kalenderjahres als Zeitpunkte in Europe/Zurich. */
+export function jahresGrenzen(jahr: number): { von: Date; bis: Date } {
+	return { von: parseZonedDateTime(`${jahr}-01-01`), bis: parseZonedDateTime(`${jahr}-12-31`) };
+}
+
+/** Das Kalenderjahr, in dem ein Zeitpunkt in Europe/Zurich liegt. */
+export function jahrInZurich(date: Date = new Date()): number {
+	return Number(toZonedDateKey(date).slice(0, 4));
+}
+
+/** Ab diesem Monat (1-basiert) wird das Folgejahr mitsynchronisiert. */
+const FOLGEJAHR_AB_MONAT = 10;
+/** Bis und mit diesem Monat (1-basiert) wird das Vorjahr mitsynchronisiert. */
+const VORJAHR_BIS_MONAT = 1;
+
+/**
+ * Die Jahre, die ein Sync von der SBB holt. Rund um den Jahreswechsel reicht
+ * das laufende Jahr nicht: im Herbst publiziert die SBB bereits Touren fuer das
+ * Folgejahr, und im Januar kommen noch Korrekturen fuer den Dezember herein.
+ */
+export function jahreFuerSync(date: Date = new Date()): number[] {
+	const dateKey = toZonedDateKey(date);
+	const jahr = Number(dateKey.slice(0, 4));
+	const monat = Number(dateKey.slice(5, 7));
+
+	const jahre = [jahr];
+	if (monat <= VORJAHR_BIS_MONAT) {
+		jahre.unshift(jahr - 1);
+	}
+	if (monat >= FOLGEJAHR_AB_MONAT) {
+		jahre.push(jahr + 1);
+	}
+	return jahre;
+}

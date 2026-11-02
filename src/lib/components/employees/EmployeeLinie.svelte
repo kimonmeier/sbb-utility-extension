@@ -3,6 +3,7 @@
 	import { Button, Input, Table } from '$lib/components/ui';
 	import { sendWorkerDataMessage } from '$background/messages/messageSender';
 	import { alertQueue } from '$lib/stores/alert';
+	import { selectedYear } from '$lib/stores/selectedYear';
 	import { Trash } from '$lib/icons';
 	import type { RowDefinition } from '$lib/components/ui/Table.types';
 
@@ -36,7 +37,7 @@
 	let entries: Zuweisung[] = $state([]);
 	let plaene: Plan[] = $state([]);
 	let bewertungen: Bewertung[] = $state([]);
-	let jahr: string = $state(String(new Date().getFullYear()));
+	let jahr: string = $state(String($selectedYear));
 	let planId: string = $state('');
 	let linie: string = $state('');
 

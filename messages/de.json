@@ -104,6 +104,7 @@
 	"calc_table_kompensationstage": "CT",
 	"calc_table_combined": "RT + CT",
 	"calc_table_ferien": "Ferien",
+	"calc_year_label": "Jahr",
 	"calc_error_fetch": "Fehler beim Abrufen der Berechnungen: {error}",
 
 	"calc_detail_back": "Zurück zur Übersicht",

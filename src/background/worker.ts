@@ -72,8 +72,11 @@ async function initWorker() {
 					payload
 				);
 			},
-			GET_ALL_EMPLOYEE_CALUCULATION: async () => {
-				return await sendOffscreenDataMessage('QUERY_DB', 'GET_ALL_EMPLOYEE_CALUCULATION');
+			GET_VERFUEGBARE_JAHRE: async () => {
+				return await sendOffscreenDataMessage('QUERY_DB', 'GET_VERFUEGBARE_JAHRE');
+			},
+			GET_ALL_EMPLOYEE_CALUCULATION: async (payload) => {
+				return await sendOffscreenDataMessage('QUERY_DB', 'GET_ALL_EMPLOYEE_CALUCULATION', payload);
 			},
 			GET_EMPLOYEE_CALUCULATION: async (payload) => {
 				return await sendOffscreenDataMessage('QUERY_DB', 'GET_EMPLOYEE_CALUCULATION', payload);

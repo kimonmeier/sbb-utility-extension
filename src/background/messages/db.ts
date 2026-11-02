@@ -90,8 +90,12 @@ type QueryRequest = {
 			error?: string;
 		};
 	};
-	GET_ALL_EMPLOYEE_CALUCULATION: {
+	GET_VERFUEGBARE_JAHRE: {
 		payload: undefined;
+		response: { success: boolean; jahre?: number[]; error?: string };
+	};
+	GET_ALL_EMPLOYEE_CALUCULATION: {
+		payload: { year: number };
 		response: {
 			success: boolean;
 			calculations?: {

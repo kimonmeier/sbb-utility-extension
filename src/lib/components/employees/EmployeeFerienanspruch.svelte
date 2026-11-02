@@ -3,6 +3,7 @@
 	import { Button, Input, Table } from '$lib/components/ui';
 	import { sendWorkerDataMessage } from '$background/messages/messageSender';
 	import { alertQueue } from '$lib/stores/alert';
+	import { selectedYear } from '$lib/stores/selectedYear';
 	import { Trash } from '$lib/icons';
 	import type { RowDefinition } from '$lib/components/ui/Table.types';
 
@@ -11,7 +12,7 @@
 	} = $props();
 
 	let entries: { id: string; jahr: number; ferienAnspruchInTagen: number }[] = $state([]);
-	let jahr: string = $state(String(new Date().getFullYear()));
+	let jahr: string = $state(String($selectedYear));
 	let ferienAnspruchInTagen: string = $state('');
 
 	const rowDefinitions = $derived.by(() =>

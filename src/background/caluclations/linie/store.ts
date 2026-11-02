@@ -10,6 +10,7 @@ import {
 import type { TourRow } from '$background/caluclations/types';
 import {
 	addDaysToDateKey,
+	jahresGrenzen,
 	parseZonedDateTime,
 	toZonedDateKey
 } from '$background/caluclations/date-helper';
@@ -18,11 +19,6 @@ import { hochrechnen } from './projection';
 import type { Wochenschema } from './types';
 
 type JahrestourenplanRow = typeof jahrestourenplan.$inferSelect;
-
-/** Anfang und Ende eines Kalenderjahres als Zeitpunkte in Europe/Zurich. */
-function jahresGrenzen(jahr: number): { von: Date; bis: Date } {
-	return { von: parseZonedDateTime(`${jahr}-01-01`), bis: parseZonedDateTime(`${jahr}-12-31`) };
-}
 
 export async function ladeWochenschema(plan: JahrestourenplanRow): Promise<Wochenschema> {
 	const eintraege = await db.query.jahrestourenplanWoche.findMany({

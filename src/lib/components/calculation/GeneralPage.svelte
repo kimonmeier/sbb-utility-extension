@@ -3,6 +3,8 @@
 	import { sendWorkerDataMessage } from '$background/messages/messageSender';
 	import { alertQueue } from '$lib/stores/alert';
 	import { navigateTo } from '$lib/stores/navigation';
+	import { selectedYear } from '$lib/stores/selectedYear';
+	import YearSelect from './YearSelect.svelte';
 	import { Calculator } from '$lib/icons';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import Table from '$lib/components/ui/Table.svelte';
@@ -18,8 +20,15 @@
 	};
 	let calculations: CalculationEntry[] = $state([]);
 
-	async function loadData() {
-		const result = await sendWorkerDataMessage('QUERY_DB', 'GET_ALL_EMPLOYEE_CALUCULATION');
+	async function loadData(year: number) {
+		const result = await sendWorkerDataMessage('QUERY_DB', 'GET_ALL_EMPLOYEE_CALUCULATION', {
+			year
+		});
+
+		// Wurde inzwischen ein anderes Jahr gewaehlt, ist diese Antwort veraltet.
+		if (year !== $selectedYear) {
+			return;
+		}
 
 		if (result.success) {
 			calculations = result.calculations || [];
@@ -54,12 +63,15 @@
 	}
 
 	$effect(() => {
-		loadData();
+		loadData($selectedYear);
 	});
 </script>
 
 <PageHeader icon={Calculator} title={m.calc_page_title()} subtitle={m.calc_page_subtitle()} />
 <div class="bg-base-100 rounded-3xl p-4 mt-4">
+	<div class="mb-2 flex justify-end">
+		<YearSelect />
+	</div>
 	<Table
 		data={rowDefinitions}
 		onClick={(row) => openDetailPage(row.id)}

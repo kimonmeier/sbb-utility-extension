@@ -67,6 +67,7 @@
 	"calc_table_ruhetage": "Giorni di riposo",
 	"calc_table_kompensationstage": "Giorni di compensazione",
 	"calc_table_ferien": "Ferie",
+	"calc_year_label": "Anno",
 	"calc_error_fetch": "Errore durante il recupero dei calcoli: {error}",
 
 	"calc_detail_back": "Torna alla panoramica",

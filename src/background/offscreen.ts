@@ -1,4 +1,4 @@
-import { and, eq, gte, lte } from 'drizzle-orm';
+import { and, eq, gte, lte, max, min } from 'drizzle-orm';
 import { synchronizeTourenForAllEmployees } from './api/syncLogic';
 import { db, initDatabaseAndMigrate } from './db/db';
 import {
@@ -22,7 +22,12 @@ import { arrayBufferToBase64, base64ToArrayBuffer } from '$lib/utils/base64';
 import { CalulcationEngine } from './caluclations/engine';
 import type { CalculationLogEntry } from './caluclations/rules/types';
 import { RUHETAGE_SOLL, type AccountId, type TourRow } from './caluclations/types';
-import { countSaturdaysInYear, toZonedDateKey } from './caluclations/date-helper';
+import {
+	countSaturdaysInYear,
+	jahresGrenzen,
+	jahrInZurich,
+	toZonedDateKey
+} from './caluclations/date-helper';
 import { isKompensationstagType, isRuhetagType } from './caluclations/tour-helper';
 import { collectFerienChargeTargets } from './caluclations/holiday-schedule';
 import { collectKuerzungenChargeTargets } from './caluclations/kuerzungen-helper';
@@ -42,6 +47,27 @@ import { sendWorkerMessage } from './messages/messageSender';
  */
 function mergeTouren(echte: TourRow[], hochgerechnete: TourRow[]): TourRow[] {
 	return [...echte, ...hochgerechnete].sort((a, b) => a.datum.getTime() - b.datum.getTime());
+}
+
+/** Alles, was die Berechnung fuer einen Mitarbeiter in einem Jahr braucht. */
+async function ladeJahresDaten(employeeId: string, jahr: number) {
+	const { von, bis } = jahresGrenzen(jahr);
+	const echte = await db
+		.select()
+		.from(touren)
+		.where(and(eq(touren.employee, employeeId), gte(touren.datum, von), lte(touren.datum, bis)));
+	const ferienanspruch = await db.query.employeeFerienanspruch.findFirst({
+		where: (entry) => and(eq(entry.employee, employeeId), eq(entry.jahr, jahr))
+	});
+
+	// Die hochgerechneten Dezembertage zaehlen wie echte Touren mit.
+	const hochgerechnet = await ladeHochrechnungAlsTourRows(employeeId, jahr);
+
+	return {
+		alleZeilen: mergeTouren(echte, hochgerechnet),
+		hochgerechnet,
+		ferienAnspruchInTagen: ferienanspruch?.ferienAnspruchInTagen ?? 0
+	};
 }
 
 createOffscreenListener({
@@ -293,7 +319,37 @@ createOffscreenListener({
 				return { success: false, error: String(error) };
 			}
 		},
-		GET_ALL_EMPLOYEE_CALUCULATION: async () => {
+		GET_VERFUEGBARE_JAHRE: async () => {
+			try {
+				const jahre = new Set<number>([jahrInZurich()]);
+
+				const [bereich] = await db
+					.select({ erster: min(touren.datum), letzter: max(touren.datum) })
+					.from(touren);
+				if (bereich?.erster && bereich?.letzter) {
+					for (
+						let jahr = jahrInZurich(bereich.erster);
+						jahr <= jahrInZurich(bereich.letzter);
+						jahr += 1
+					) {
+						jahre.add(jahr);
+					}
+				}
+
+				const plaene = await db
+					.selectDistinct({ jahr: jahrestourenplan.jahr })
+					.from(jahrestourenplan);
+				for (const plan of plaene) {
+					jahre.add(plan.jahr);
+				}
+
+				return { success: true, jahre: [...jahre].sort((a, b) => b - a) };
+			} catch (error) {
+				console.error('Error querying available years:', error);
+				return { success: false, error: String(error) };
+			}
+		},
+		GET_ALL_EMPLOYEE_CALUCULATION: async (payload) => {
 			try {
 				const employees = await db.query.employee.findMany();
 
@@ -308,27 +364,12 @@ createOffscreenListener({
 				}[] = [];
 				for (const employee of employees) {
 					const engine = new CalulcationEngine();
+					const { alleZeilen, ferienAnspruchInTagen } = await ladeJahresDaten(
+						employee.id,
+						payload.year
+					);
 
-					// TODO: Make the year dynamic instead of hardcoding 2026
-					const allTouren = await db
-						.select()
-						.from(touren)
-						.where(
-							and(
-								eq(touren.employee, employee.id),
-								gte(touren.datum, new Date('2026-01-01')),
-								lte(touren.datum, new Date('2026-12-31'))
-							)
-						);
-					const ferienanspruch = await db.query.employeeFerienanspruch.findFirst({
-						where: (entry) => and(eq(entry.employee, employee.id), eq(entry.jahr, 2026))
-					});
-
-					// Die hochgerechneten Dezembertage zaehlen wie echte Touren mit.
-					const hochgerechnet = await ladeHochrechnungAlsTourRows(employee.id, 2026);
-					const alleZeilen = mergeTouren(allTouren, hochgerechnet);
-
-					engine.initContext(alleZeilen, 2026, ferienanspruch?.ferienAnspruchInTagen ?? 0);
+					engine.initContext(alleZeilen, payload.year, ferienAnspruchInTagen);
 					const scores = engine.calculateScores(alleZeilen);
 
 					results.push({
@@ -353,7 +394,7 @@ createOffscreenListener({
 		},
 		GET_EMPLOYEE_CALUCULATION: async (payload) => {
 			try {
-				const year = payload.year ?? 2026;
+				const year = payload.year ?? jahrInZurich();
 				const employeeRecord = await db.query.employee.findFirst({
 					where: eq(employee.id, payload.employeeId)
 				});
@@ -362,25 +403,13 @@ createOffscreenListener({
 					return { success: false, error: 'Employee not found' };
 				}
 
-				const yearTouren = await db
-					.select()
-					.from(touren)
-					.where(
-						and(
-							eq(touren.employee, payload.employeeId),
-							gte(touren.datum, new Date(`${year}-01-01`)),
-							lte(touren.datum, new Date(`${year}-12-31`))
-						)
-					);
-				const ferienanspruch = await db.query.employeeFerienanspruch.findFirst({
-					where: (entry) => and(eq(entry.employee, payload.employeeId), eq(entry.jahr, year))
-				});
-
-				const hochgerechnet = await ladeHochrechnungAlsTourRows(payload.employeeId, year);
-				const alleZeilen = mergeTouren(yearTouren, hochgerechnet);
+				const { alleZeilen, hochgerechnet, ferienAnspruchInTagen } = await ladeJahresDaten(
+					payload.employeeId,
+					year
+				);
 
 				const engine = new CalulcationEngine();
-				engine.initContext(alleZeilen, year, ferienanspruch?.ferienAnspruchInTagen ?? 0);
+				engine.initContext(alleZeilen, year, ferienAnspruchInTagen);
 				const scores = engine.calculateScores(alleZeilen);
 
 				const ferienChargeTargets = collectFerienChargeTargets(alleZeilen);
@@ -396,7 +425,7 @@ createOffscreenListener({
 				const kuerzungenChargeTargets = collectKuerzungenChargeTargets(
 					alleZeilen,
 					year,
-					ferienanspruch?.ferienAnspruchInTagen ?? 0
+					ferienAnspruchInTagen
 				);
 				const kuerzungen = { ruhetage: 0, kompensationstage: 0, ferien: 0 };
 				for (const account of kuerzungenChargeTargets.values()) {
@@ -421,8 +450,14 @@ createOffscreenListener({
 					daten: hochgerechnet.map((tour) => toZonedDateKey(tour.datum))
 				};
 
+				// Die Zeitkonten laufen pro Kalenderjahr; fuer ein vergangenes Jahr
+				// zaehlt deshalb der letzte Stand aus jenem Jahr, nicht der heutige.
 				const snapshots = await db.query.zeitkontenSnapshots.findMany({
-					where: eq(zeitkontenSnapshots.employee, payload.employeeId)
+					where: and(
+						eq(zeitkontenSnapshots.employee, payload.employeeId),
+						gte(zeitkontenSnapshots.snapshotDate, `${year}-01-01`),
+						lte(zeitkontenSnapshots.snapshotDate, `${year}-12-31`)
+					)
 				});
 				const latestSnapshotByAccount = new Map<string, (typeof snapshots)[number]>();
 				for (const snapshot of snapshots) {

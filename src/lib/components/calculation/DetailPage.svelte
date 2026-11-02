@@ -3,7 +3,9 @@
 	import { sendWorkerDataMessage } from '$background/messages/messageSender';
 	import { alertQueue } from '$lib/stores/alert';
 	import { navigateTo } from '$lib/stores/navigation';
+	import { selectedYear } from '$lib/stores/selectedYear';
 	import { onMount } from 'svelte';
+	import YearSelect from './YearSelect.svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { ChevronLeft, Calculator } from '$lib/icons';
 	import type { AccountId } from '$background/caluclations/types';
@@ -29,12 +31,9 @@
 	let calculation: Calculation | null = $state(null);
 
 	onMount(async () => {
-		const [employeeResult, calculationResult] = await Promise.all([
-			sendWorkerDataMessage('QUERY_DB', 'GET_EMPLOYEE_BY_ID', { employeeId: props.employeeId }),
-			sendWorkerDataMessage('QUERY_DB', 'GET_EMPLOYEE_CALUCULATION', {
-				employeeId: props.employeeId
-			})
-		]);
+		const employeeResult = await sendWorkerDataMessage('QUERY_DB', 'GET_EMPLOYEE_BY_ID', {
+			employeeId: props.employeeId
+		});
 
 		if (employeeResult.success) {
 			employeeDetails = employeeResult.employee!;
@@ -43,6 +42,18 @@
 				type: 'error',
 				message: m.employee_detail_error_fetch({ error: employeeResult.error ?? '' })
 			});
+		}
+	});
+
+	async function loadCalculation(year: number) {
+		const calculationResult = await sendWorkerDataMessage('QUERY_DB', 'GET_EMPLOYEE_CALUCULATION', {
+			employeeId: props.employeeId,
+			year
+		});
+
+		// Wurde inzwischen ein anderes Jahr gewaehlt, ist diese Antwort veraltet.
+		if (year !== $selectedYear) {
+			return;
 		}
 
 		if (calculationResult.success) {
@@ -53,6 +64,10 @@
 				message: m.calc_error_fetch({ error: calculationResult.error ?? '' })
 			});
 		}
+	}
+
+	$effect(() => {
+		loadCalculation($selectedYear);
 	});
 
 	// "Prognose" (scores.*) is the projected year-end balance computed by the rule
@@ -176,6 +191,9 @@
 		})}
 		subtitle={m.calc_detail_subtitle({ year: String(calculation.year) })}
 	/>
+	<div class="mt-3 flex justify-end">
+		<YearSelect />
+	</div>
 
 	<div class="gap-4 mt-4 flex flex-col">
 		<div class="bg-base-100 rounded-3xl p-4">
