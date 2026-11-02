@@ -197,6 +197,7 @@
 	"tag_typ_ruhetag": "Giorno di riposo (RT)",
 	"tag_typ_kompensationstag": "Giorno di compensazione (CT)",
 	"tag_typ_ferien": "Vacanze",
+	"tag_typ_ferien_einzeltag": "Giorno di vacanza singolo (FE)",
 	"tag_typ_krank": "Malattia",
 	"tag_typ_nbu": "Infortunio non professionale (NBU)",
 	"tag_typ_bu": "Infortunio professionale (BU)",

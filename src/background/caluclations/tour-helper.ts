@@ -32,6 +32,10 @@ export function isKompensationstagType(type?: string | null): boolean {
 	);
 }
 
+export function isFerienType(type?: string | null): boolean {
+	return type === SopreTourType.FERIEN || type === SopreTourType.FERIEN_EINZELTAG;
+}
+
 export function isReserveType(type?: string | null): boolean {
 	return (
 		type === SopreTourType.RESERVE ||

@@ -22,6 +22,7 @@ export interface ErkennungsTag {
  */
 const NICHT_BEWERTBAR: ReadonlySet<string> = new Set<string>([
 	SopreTourType.FERIEN,
+	SopreTourType.FERIEN_EINZELTAG,
 	SopreTourType.KRANK,
 	SopreTourType.NICHTBERUFSUNFALL,
 	SopreTourType.BERUFSUNFALL,

@@ -8,6 +8,7 @@ import {
 import { SopreDepot, SopreTourType, type SopreMonthsRequest } from './types/sopretypes';
 import { sbbClient, toUserFacingSbbError } from './sbbclient';
 import { db } from '$background/db/db';
+import { isFerienType } from '$background/caluclations/tour-helper';
 import { ladeAppModeSettings } from '$background/db/appSettings';
 import { TRACKED_ACCOUNT_IDS } from '$background/caluclations/types';
 import {
@@ -129,7 +130,8 @@ const TOUR_TYPE_BY_CODE: Record<string, SopreTourType> = {
 	NBU: SopreTourType.NICHTBERUFSUNFALL,
 	BU: SopreTourType.BERUFSUNFALL,
 	UUB: SopreTourType.UNBEZAHLTER_URLAUB,
-	F: SopreTourType.FERIEN
+	F: SopreTourType.FERIEN,
+	FE: SopreTourType.FERIEN_EINZELTAG
 };
 
 async function synchronizeZeitkonten(employeeId: string, token: string) {
@@ -264,11 +266,11 @@ function chooseTourItemForDay(items: TourItem[]): TourItem {
 	// Find the Ferien item only if all items have an abkuerzung and there's at least one Ferien and one Ruhetag or Kompensationstag
 	if (
 		items.every((x) => x.abkuerzung) &&
-		items.find((x) => TOUR_TYPE_BY_CODE[x.abkuerzung!] === SopreTourType.FERIEN) &&
+		items.find((x) => isFerienType(TOUR_TYPE_BY_CODE[x.abkuerzung!])) &&
 		(items.find((x) => TOUR_TYPE_BY_CODE[x.abkuerzung!] == SopreTourType.RUHETAGE) ||
 			items.find((x) => TOUR_TYPE_BY_CODE[x.abkuerzung!] === SopreTourType.KOMPENSATIONSTAG))
 	) {
-		return items.find((x) => TOUR_TYPE_BY_CODE[x.abkuerzung!] === SopreTourType.FERIEN)!;
+		return items.find((x) => isFerienType(TOUR_TYPE_BY_CODE[x.abkuerzung!]))!;
 	}
 
 	if (

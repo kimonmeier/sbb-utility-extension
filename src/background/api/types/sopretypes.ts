@@ -10,6 +10,8 @@ export enum SopreTourType {
 	RESERVE_FRÜH = 'Res F',
 	RESERVE_SPÄT = 'Res S',
 	FERIEN = 'Ferien',
+	/** Einzelner Ferientag (Kuerzel FE); zaehlt immer als Arbeitstag, nie als Teil einer Ferienwoche. */
+	FERIEN_EINZELTAG = 'FE',
 	GUTHABEN_RUHETAG_PERSONAL = 'Guthaben Ruhetage Tag Personal',
 	GUTHABEN_KOMPENSATIONSTAG_PERSONAL = 'Guthaben Kompensationstag Personal',
 	WOHNUNGSWECHSEL = 'WW',

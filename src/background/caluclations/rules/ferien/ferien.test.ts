@@ -206,6 +206,80 @@ describe('ferienRule', () => {
 	});
 });
 
+describe('Ferieneinzeltage', () => {
+	function zieleFuer(tours: TourRow[]): Record<number, FerienChargeAccount | undefined> {
+		const targets = collectFerienChargeTargets(tours);
+		return Object.fromEntries(
+			tours.map((t) => [Number(toKey(t.datum)), targets.get(t.datum.getTime())])
+		);
+	}
+
+	function toKey(datum: Date): string {
+		const pad = (n: number) => String(n).padStart(2, '0');
+		return `${datum.getFullYear()}${pad(datum.getMonth() + 1)}${pad(datum.getDate())}`;
+	}
+
+	function ferienVon(daten: number[], typ = SopreTourType.FERIEN): TourRow[] {
+		return daten.map((datum) => createEmptyTour(typ, datum));
+	}
+
+	// Issue #1: Fr 27.11. ist ein einzelner Ferientag vor der Ferienwoche Sa 28.11. - Sa 5.12.
+	const WOCHE = [20261128, 20261129, 20261130, 20261201, 20261202, 20261203, 20261204, 20261205];
+
+	it('matcht FE als Ferien', () => {
+		expect(ferienRule.matches(tour(SopreTourType.FERIEN_EINZELTAG), emptyCtx)).toBe(true);
+	});
+
+	it('spaltet einen vorangestellten Einzeltag ab', () => {
+		expect(zieleFuer(ferienVon([20261127, ...WOCHE]))).toEqual({
+			20261127: '9040',
+			20261128: '9046',
+			20261129: '9047',
+			20261130: '9040',
+			20261201: '9040',
+			20261202: '9040',
+			20261203: '9040',
+			20261204: '9040',
+			20261205: '9046'
+		});
+	});
+
+	it('spaltet einen angehaengten Einzeltag ab', () => {
+		const ziele = zieleFuer(ferienVon([...WOCHE, 20261206]));
+
+		expect(ziele[20261128]).toBe('9046');
+		expect(ziele[20261129]).toBe('9047');
+		expect(ziele[20261205]).toBe('9046');
+		expect(ziele[20261206]).toBe('9040');
+	});
+
+	it('nimmt ohne passenden Samstag die ueberzaehligen Tage als vorangestellt', () => {
+		// Mo 1.1.2024 bis Di 9.1.2024: kein Blockbeginn faellt auf einen Samstag.
+		const ziele = zieleFuer(
+			ferienVon([
+				20240101, 20240102, 20240103, 20240104, 20240105, 20240106, 20240107, 20240108, 20240109
+			])
+		);
+
+		expect(ziele[20240101]).toBe('9040');
+		expect(ziele[20240102]).toBe('9046');
+		expect(ziele[20240103]).toBe('9047');
+		expect(ziele[20240109]).toBe('9046');
+	});
+
+	it('zaehlt FE immer als Arbeitstag und trennt ihn von der Ferienwoche', () => {
+		const ziele = zieleFuer([
+			...ferienVon([20261127], SopreTourType.FERIEN_EINZELTAG),
+			...ferienVon(WOCHE)
+		]);
+
+		expect(ziele[20261127]).toBe('9040');
+		expect(ziele[20261128]).toBe('9046');
+		expect(ziele[20261129]).toBe('9047');
+		expect(ziele[20261205]).toBe('9046');
+	});
+});
+
 function datumToDate(datum: number): Date {
 	const datumStr = datum.toString();
 	const year = parseInt(datumStr.slice(0, 4), 10);

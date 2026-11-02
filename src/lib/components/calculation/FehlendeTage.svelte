@@ -29,6 +29,7 @@
 		{ value: SopreTourType.RUHETAGE, label: m.tag_typ_ruhetag },
 		{ value: SopreTourType.KOMPENSATIONSTAG, label: m.tag_typ_kompensationstag },
 		{ value: SopreTourType.FERIEN, label: m.tag_typ_ferien },
+		{ value: SopreTourType.FERIEN_EINZELTAG, label: m.tag_typ_ferien_einzeltag },
 		{ value: SopreTourType.KRANK, label: m.tag_typ_krank },
 		{ value: SopreTourType.NICHTBERUFSUNFALL, label: m.tag_typ_nbu },
 		{ value: SopreTourType.BERUFSUNFALL, label: m.tag_typ_bu },

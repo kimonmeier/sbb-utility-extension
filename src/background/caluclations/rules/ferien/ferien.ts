@@ -1,5 +1,5 @@
 import type { ProjectionRuleDefinition } from '$background/caluclations/rules/types';
-import { SopreTourType } from '@/background/api/types/sopretypes';
+import { isFerienType } from '$background/caluclations/tour-helper';
 import type { FerienChargeAccount, ProjectionRule } from '$background/caluclations/types';
 
 const FERIEN_RULE_BY_TARGET: Record<FerienChargeAccount, ProjectionRule> = {
@@ -10,7 +10,7 @@ const FERIEN_RULE_BY_TARGET: Record<FerienChargeAccount, ProjectionRule> = {
 
 export const ferienRule: ProjectionRuleDefinition = {
 	name: 'Ferien',
-	matches: (tour) => tour.abkuerzung === SopreTourType.FERIEN,
+	matches: (tour) => isFerienType(tour.abkuerzung),
 	apply: (tour, ctx) => {
 		const targetAccount = ctx.ferienChargeTargets.get(tour.datum.getTime());
 		if (!targetAccount) {

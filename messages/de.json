@@ -238,6 +238,7 @@
 	"tag_typ_ruhetag": "Ruhetag (RT)",
 	"tag_typ_kompensationstag": "Kompensationstag (CT)",
 	"tag_typ_ferien": "Ferien",
+	"tag_typ_ferien_einzeltag": "Ferieneinzeltag (FE)",
 	"tag_typ_krank": "Krank",
 	"tag_typ_nbu": "Nichtberufsunfall (NBU)",
 	"tag_typ_bu": "Berufsunfall (BU)",
