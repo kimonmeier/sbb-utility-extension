@@ -21,6 +21,10 @@ import type { SopreTourType } from '$background/api/types/sopretypes';
 
 type JahrestourenplanRow = typeof jahrestourenplan.$inferSelect;
 
+function istGueltigesDatum(value: unknown): value is Date {
+	return value instanceof Date && !Number.isNaN(value.getTime());
+}
+
 export async function ladeWochenschema(plan: JahrestourenplanRow): Promise<Wochenschema> {
 	const eintraege = await db.query.jahrestourenplanWoche.findMany({
 		where: eq(jahrestourenplanWoche.plan, plan.id)
@@ -29,6 +33,13 @@ export async function ladeWochenschema(plan: JahrestourenplanRow): Promise<Woche
 	const wochen: string[][] = Array.from({ length: plan.zyklusLaenge }, () => Array(7).fill(''));
 	for (const eintrag of eintraege) {
 		wochen[eintrag.wochenfolge - 1][eintrag.wochentag] = eintrag.eintrag;
+	}
+
+	if (!istGueltigesDatum(plan.gueltigVon) || !istGueltigesDatum(plan.gueltigBis)) {
+		throw new Error(
+			`Jahrestourenplan ${plan.depot}/${plan.gruppe}/${plan.jahr} (${plan.id}) hat ungueltige ` +
+				`Gueltigkeitsdaten: gueltigVon=${String(plan.gueltigVon)}, gueltigBis=${String(plan.gueltigBis)}`
+		);
 	}
 
 	return {
@@ -271,6 +282,9 @@ export async function ladePlanVorschlaege(
 	dateKeys: string[]
 ): Promise<Map<string, PlanVorschlag>> {
 	const vorschlaege = new Map<string, PlanVorschlag>();
+	if (dateKeys.length === 0) {
+		return vorschlaege;
+	}
 
 	const zuweisung = await db.query.employeeLinie.findFirst({
 		where: and(eq(employeeLinie.employee, employeeId), eq(employeeLinie.jahr, jahr))
@@ -286,7 +300,16 @@ export async function ladePlanVorschlaege(
 		return vorschlaege;
 	}
 
-	const schema = await ladeWochenschema(plan);
+	let schema: Wochenschema;
+	try {
+		schema = await ladeWochenschema(plan);
+	} catch (error) {
+		// Der Vorschlag ist nur eine Hilfe; ein unlesbarer Plan darf die Anzeige
+		// der fehlenden Tage nicht verhindern.
+		console.warn('Keine Plan-Vorschlaege fuer fehlende Tage:', error, plan);
+		return vorschlaege;
+	}
+
 	for (const dateKey of dateKeys) {
 		if (dateKey < schema.gueltigVon || dateKey > schema.gueltigBis) continue;
 
