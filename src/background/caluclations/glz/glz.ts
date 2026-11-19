@@ -140,10 +140,13 @@ export function glzFuerTag(tour: TourRow, ctx: GlzKontext): GlzTag {
 		return keine;
 	}
 
-	// Bei laengerer Abwesenheit werden einzelne Tage als RT/CT gekuerzt; die
-	// geben keine Zeit, alle anderen zaehlen wie ein Arbeitstag.
+	// Ein Abwesenheitstag zaehlt 8.2 h; jede RT/CT-Kuerzung auf dem Tag zieht
+	// wieder 8.2 h ab. SAP bucht dabei auch RT und CT auf denselben Tag
+	// (Total -8.2 h); die App verteilt hoechstens eine Kuerzung pro Tag, die
+	// Summe ueber die Tage ist dieselbe.
 	if (isAbwesend(tour.abkuerzung)) {
-		return istRuheOderAusgleichstag(ctx.kuerzungenChargeTargets.get(zeit)) ? keine : pauschal;
+		const kuerzungen = istRuheOderAusgleichstag(ctx.kuerzungenChargeTargets.get(zeit)) ? 1 : 0;
+		return { ...pauschal, minuten: GLZ_TAGESZEIT_MINUTEN * (1 - kuerzungen) };
 	}
 
 	if (tour.abkuerzung === SopreTourType.WOHNUNGSWECHSEL) {

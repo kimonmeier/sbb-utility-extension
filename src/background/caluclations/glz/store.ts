@@ -176,15 +176,13 @@ export async function importiereZeitnachweis(
 				)
 			);
 		if (monat.tage.length > 0) {
-			await db
-				.insert(sapZeitnachweisTag)
-				.values(
-					monat.tage.map(({ dateKey, ...tag }) => ({
-						employee: employeeId,
-						datum: dateKey,
-						...tag
-					}))
-				);
+			await db.insert(sapZeitnachweisTag).values(
+				monat.tage.map(({ dateKey, ...tag }) => ({
+					employee: employeeId,
+					datum: dateKey,
+					...tag
+				}))
+			);
 		}
 
 		const summe = {

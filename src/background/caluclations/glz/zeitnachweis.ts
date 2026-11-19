@@ -132,8 +132,14 @@ export function parseZeitnachweis(zeilen: string[]): ZeitnachweisMonat[] {
 		}
 
 		const tokens = zeile.split(' ');
-		const neuerTag = tokens[0].match(/^(\d{2})$/);
-		if (neuerTag && tokens.length > 1 && !ZEIT.test(tokens[1])) {
+		const neuerTag = tokens[0].match(/^(\d{1,2})$/);
+		if (
+			neuerTag &&
+			Number(neuerTag[1]) >= 1 &&
+			Number(neuerTag[1]) <= 31 &&
+			tokens.length > 1 &&
+			!ZEIT.test(tokens[1])
+		) {
 			const tagNummer = Number(neuerTag[1]);
 			const dateKey = `${monat.jahr}-${String(monat.monat).padStart(2, '0')}-${String(tagNummer).padStart(2, '0')}`;
 			tag = { dateKey, text: tagesText(tokens), erledigt: false };

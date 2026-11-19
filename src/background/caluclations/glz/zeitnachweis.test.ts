@@ -19,6 +19,7 @@ Nachtdienst 1 ZF+10% 1.30
 14:41 17:48 3.12
 Überzeit 1 21:35 22:06 0.52 6.98 0.00 0.21 0.00 7.19 0.52 0.00 0.00 0.00
 Nachtdienst 2 2.10
+5 Krankheit 8.20 0.00 0.00 0.00 8.20- 0.00 0.00 0.00 0.00 1 1
 about:blank 1/3
 Summenübersicht
 Überzeit 1 0.85 0.00
@@ -63,7 +64,14 @@ describe('parseZeitnachweis', () => {
 				nachtdienst1Minuten: 8,
 				totalMinuten: 484
 			}),
-			expect.objectContaining({ dateKey: '2026-01-22', totalMinuten: 431, ueberzeitMinuten: 31 })
+			expect.objectContaining({ dateKey: '2026-01-22', totalMinuten: 431, ueberzeitMinuten: 31 }),
+			// Krankheit mit RT- und CT-Kuerzung: 8.2 h Ist, Total -8.2 h
+			expect.objectContaining({
+				dateKey: '2026-01-05',
+				text: 'Krankheit',
+				istMinuten: 492,
+				totalMinuten: -492
+			})
 		]);
 		expect(februar.tage[0]).toMatchObject({ dateKey: '2026-02-01', totalMinuten: 466 });
 	});
