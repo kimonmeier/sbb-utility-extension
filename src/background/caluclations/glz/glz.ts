@@ -44,7 +44,7 @@ export interface SapTag {
 
 export interface GlzKontext {
 	ferienChargeTargets: Map<number, FerienChargeAccount>;
-	kuerzungenChargeTargets: Map<number, AccountId>;
+	kuerzungenChargeTargets: Map<number, AccountId[]>;
 	/** Zeitpunkte (datum.getTime()) der hochgerechneten Tage. */
 	hochgerechnet: Set<number>;
 	/** Importierte SAP-Tage nach "YYYY-MM-DD"; ersetzen die eigene Rechnung. */
@@ -141,11 +141,11 @@ export function glzFuerTag(tour: TourRow, ctx: GlzKontext): GlzTag {
 	}
 
 	// Ein Abwesenheitstag zaehlt 8.2 h; jede RT/CT-Kuerzung auf dem Tag zieht
-	// wieder 8.2 h ab. SAP bucht dabei auch RT und CT auf denselben Tag
-	// (Total -8.2 h); die App verteilt hoechstens eine Kuerzung pro Tag, die
-	// Summe ueber die Tage ist dieselbe.
+	// wieder 8.2 h ab. Mit RT und CT auf demselben Tag ergibt das -8.2 h.
 	if (isAbwesend(tour.abkuerzung)) {
-		const kuerzungen = istRuheOderAusgleichstag(ctx.kuerzungenChargeTargets.get(zeit)) ? 1 : 0;
+		const kuerzungen = (ctx.kuerzungenChargeTargets.get(zeit) ?? []).filter(
+			istRuheOderAusgleichstag
+		).length;
 		return { ...pauschal, minuten: GLZ_TAGESZEIT_MINUTEN * (1 - kuerzungen) };
 	}
 

@@ -46,25 +46,26 @@ export class CalulcationEngine {
 		const log: CalculationLogEntry[] = [];
 
 		for (const tour of touren) {
-			const outcome = this.applyRules(tour);
-			if (outcome.kind === 'apply') {
-				if (outcome.accountId === '9040') {
-					ferien += outcome.delta;
-				} else if (outcome.accountId === '9046') {
-					kompensationstage += outcome.delta;
-				} else if (outcome.accountId === '9047') {
-					ruhetage += outcome.delta;
+			for (const outcome of this.applyRules(tour)) {
+				if (outcome.kind === 'apply') {
+					if (outcome.accountId === '9040') {
+						ferien += outcome.delta;
+					} else if (outcome.accountId === '9046') {
+						kompensationstage += outcome.delta;
+					} else if (outcome.accountId === '9047') {
+						ruhetage += outcome.delta;
+					}
 				}
-			}
 
-			if (outcome.kind === 'apply' || outcome.reason !== 'No matching rule') {
-				log.push({
-					// Touren liegen als lokale Mitternacht in der DB; ueber UTC
-					// gelesen faellt das auf den Vortag.
-					date: toZonedDateKey(tour.datum),
-					tourLabel: toTourLabel(tour),
-					outcome
-				});
+				if (outcome.kind === 'apply' || outcome.reason !== 'No matching rule') {
+					log.push({
+						// Touren liegen als lokale Mitternacht in der DB; ueber UTC
+						// gelesen faellt das auf den Vortag.
+						date: toZonedDateKey(tour.datum),
+						tourLabel: toTourLabel(tour),
+						outcome
+					});
+				}
 			}
 		}
 
@@ -73,16 +74,17 @@ export class CalulcationEngine {
 		return { ferien, kompensationstage, ruhetage, log };
 	}
 
-	public applyRules(tour: TourRow): RuleOutcome {
+	public applyRules(tour: TourRow): RuleOutcome[] {
 		if (!this.ctx) {
 			throw new Error('Rule context not set');
 		}
 
 		for (const rule of this.rules) {
 			if (rule.matches(tour, this.ctx)) {
-				return rule.apply(tour, this.ctx);
+				const outcome = rule.apply(tour, this.ctx);
+				return Array.isArray(outcome) ? outcome : [outcome];
 			}
 		}
-		return { kind: 'ignore', reason: 'No matching rule' };
+		return [{ kind: 'ignore', reason: 'No matching rule' }];
 	}
 }

@@ -12,7 +12,7 @@ function tour(abkuerzung: TourRow['abkuerzung'], datum: TourRow['datum'] = new D
 function ctxWithTarget(datum: number, target: AccountId): RuleContext {
 	return {
 		ferienChargeTargets: new Map(),
-		kuerzungenChargeTargets: new Map([[datum, target]]),
+		kuerzungenChargeTargets: new Map([[datum, [target]]]),
 		anzahlFerienAnspruchInTagen: 0,
 		year: 2024
 	};
@@ -62,10 +62,12 @@ describe('kuerzungenRule', () => {
 		const datum = datumToDate(20240101);
 		const ctx = ctxWithTarget(datum.getTime(), '5');
 
-		expect(kuerzungenRule.apply(tour(SopreTourType.KRANK, datum), ctx)).toEqual({
-			kind: 'ignore',
-			reason: 'Unbekanntes Zielkonto für Kürzung'
-		});
+		expect(kuerzungenRule.apply(tour(SopreTourType.KRANK, datum), ctx)).toEqual([
+			{
+				kind: 'ignore',
+				reason: 'Unbekanntes Zielkonto für Kürzung'
+			}
+		]);
 	});
 
 	it.each<[AccountId, string]>([
@@ -76,12 +78,27 @@ describe('kuerzungenRule', () => {
 		const datum = datumToDate(20240101);
 		const ctx = ctxWithTarget(datum.getTime(), target);
 
-		expect(kuerzungenRule.apply(tour(SopreTourType.KRANK, datum), ctx)).toEqual({
-			kind: 'apply',
-			accountId: target,
-			rule: expectedRule,
-			delta: -1
-		});
+		expect(kuerzungenRule.apply(tour(SopreTourType.KRANK, datum), ctx)).toEqual([
+			{
+				kind: 'apply',
+				accountId: target,
+				rule: expectedRule,
+				delta: -1
+			}
+		]);
+	});
+
+	it('belastet alle Konten, die auf denselben Tag fallen', () => {
+		const datum = datumToDate(20240101);
+		const ctx = {
+			...emptyCtx,
+			kuerzungenChargeTargets: new Map([[datum.getTime(), ['9046', '9047'] as AccountId[]]])
+		};
+
+		expect(kuerzungenRule.apply(tour(SopreTourType.KRANK, datum), ctx)).toEqual([
+			expect.objectContaining({ accountId: '9046', delta: -1 }),
+			expect.objectContaining({ accountId: '9047', delta: -1 })
+		]);
 	});
 
 	it('looks up the charge target using the tour date, not any assigned date', () => {
@@ -115,8 +132,8 @@ describe('collectKuerzungenChargeTargets', () => {
 		});
 	}
 
-	function countByTarget(targets: Map<number, AccountId>, target: AccountId): number {
-		return [...targets.values()].filter((value) => value === target).length;
+	function countByTarget(targets: Map<number, AccountId[]>, target: AccountId): number {
+		return [...targets.values()].flat().filter((value) => value === target).length;
 	}
 
 	describe('Ruhetage-Kürzung (Ziffer 29 Abs. 1 & 3)', () => {
@@ -193,11 +210,49 @@ describe('collectKuerzungenChargeTargets', () => {
 			expect(targets.size).toBe(0);
 		});
 
-		it('kürzt ab dem ersten Abwesenheitstag, sobald insgesamt mehr als 5 Tage anfallen', () => {
-			const targets = collectKuerzungenChargeTargets(sequentialAbwesenheiten(6), YEAR, NO_FERIEN);
+		it('kürzt RT und CT zusammen am 6. Abwesenheitstag, sobald die Freigrenze überschritten ist', () => {
+			const abwesenheiten = sequentialAbwesenheiten(6);
+			const targets = collectKuerzungenChargeTargets(abwesenheiten, YEAR, NO_FERIEN);
 
-			expect(countByTarget(targets, '9047')).toBe(1);
-			expect(countByTarget(targets, '9046')).toBe(1);
+			expect([...targets.entries()]).toEqual([
+				[abwesenheiten[5].datum.getTime(), ['9046', '9047']]
+			]);
+		});
+	});
+
+	describe('fortlaufende Verteilung wie in SAP', () => {
+		it('kürzt eine frühe, kurze Abwesenheit nicht wegen einer späteren', () => {
+			// April 2026: 2 Krankheitstage, ab Juni ein langer Unfall. SAP kürzt im April nichts.
+			const april = sequentialAbwesenheiten(2, SopreTourType.KRANK).map((tour) => ({
+				...tour,
+				datum: new Date(YEAR, 3, tour.datum.getDate() + 3)
+			}));
+			const juni = Array.from({ length: 34 }, (_, i) => ({
+				abkuerzung: SopreTourType.NICHTBERUFSUNFALL,
+				datum: new Date(YEAR, 5, 22 + i)
+			})) as TourRow[];
+
+			const targets = collectKuerzungenChargeTargets([...juni, ...april], YEAR, NO_FERIEN);
+
+			for (const tag of april) {
+				expect(targets.has(tag.datum.getTime())).toBe(false);
+			}
+			// Gesamtzahl wie bei einer Rechnung über das ganze Jahr
+			expect(countByTarget(targets, '9046')).toBe(Math.round((52 * 36) / 365));
+			expect(countByTarget(targets, '9047')).toBe(Math.floor((63 * 36) / 365));
+		});
+
+		it('legt jede Kürzung auf den Tag, an dem sie ausgelöst wird', () => {
+			const abwesenheiten = sequentialAbwesenheiten(20);
+			const targets = collectKuerzungenChargeTargets(abwesenheiten, YEAR, NO_FERIEN);
+
+			// RT: floor(63 * n / 365) steigt bei n = 6, 12, 18
+			const rtTage = abwesenheiten
+				.map((tour, index) =>
+					targets.get(tour.datum.getTime())?.includes('9047') ? index + 1 : null
+				)
+				.filter((n) => n !== null);
+			expect(rtTage).toEqual([6, 12, 18]);
 		});
 	});
 

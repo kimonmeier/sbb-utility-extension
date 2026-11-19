@@ -7,7 +7,8 @@ import type {
 
 export interface RuleContext {
 	ferienChargeTargets: Map<number, FerienChargeAccount>;
-	kuerzungenChargeTargets: Map<number, AccountId>;
+	/** Pro Abwesenheitstag die Konten, die gekuerzt werden; auch mehrere. */
+	kuerzungenChargeTargets: Map<number, AccountId[]>;
 	anzahlFerienAnspruchInTagen: number;
 	year: number;
 }
@@ -15,7 +16,8 @@ export interface RuleContext {
 export interface ProjectionRuleDefinition {
 	name: string;
 	matches: (tour: TourRow, ctx: RuleContext) => boolean;
-	apply: (tour: TourRow, ctx: RuleContext) => RuleOutcome;
+	/** Mehrere Ergebnisse, wenn ein Tag mehrere Konten belastet (z. B. RT- und CT-Kuerzung). */
+	apply: (tour: TourRow, ctx: RuleContext) => RuleOutcome | RuleOutcome[];
 }
 
 export type RuleOutcome =

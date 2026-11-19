@@ -72,12 +72,22 @@ describe('glzFuerTag', () => {
 	it('gibt fuer Krankheit 8.2 h, ausser der Tag wird als RT/CT gekuerzt', () => {
 		const normal = tour('2026-03-02', { abkuerzung: SopreTourType.KRANK });
 		const gekuerzt = tour('2026-03-03', { abkuerzung: SopreTourType.BERUFSUNFALL });
-		const ctx = kontext({ kuerzungenChargeTargets: new Map([[gekuerzt.datum.getTime(), '9047']]) });
+		const ctx = kontext({
+			kuerzungenChargeTargets: new Map([[gekuerzt.datum.getTime(), ['9047']]])
+		});
 		expect(glzFuerTag(normal, ctx)).toMatchObject({
 			minuten: GLZ_TAGESZEIT_MINUTEN,
 			quelle: 'pauschal'
 		});
 		expect(glzFuerTag(gekuerzt, ctx).minuten).toBe(0);
+	});
+
+	it('zieht bei RT- und CT-Kuerzung am selben Tag 8.2 h ab (SAP: Total -8.20)', () => {
+		const tag = tour('2026-03-02', { abkuerzung: SopreTourType.KRANK });
+		const ctx = kontext({
+			kuerzungenChargeTargets: new Map([[tag.datum.getTime(), ['9046', '9047']]])
+		});
+		expect(glzFuerTag(tag, ctx).minuten).toBe(-GLZ_TAGESZEIT_MINUTEN);
 	});
 
 	it('gibt fuer Ferien nur an den Arbeitstagen des Blocks 8.2 h', () => {

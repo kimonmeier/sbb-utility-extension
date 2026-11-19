@@ -441,7 +441,7 @@ createOffscreenListener({
 					ferienAnspruchInTagen
 				);
 				const kuerzungen = { ruhetage: 0, kompensationstage: 0, ferien: 0 };
-				for (const account of kuerzungenChargeTargets.values()) {
+				for (const account of [...kuerzungenChargeTargets.values()].flat()) {
 					if (account === '9047') {
 						kuerzungen.ruhetage += 1;
 					} else if (account === '9046') {
