@@ -130,6 +130,9 @@ async function initWorker() {
 			UPSERT_EMPLOYEE_LINIE: async (payload) => {
 				return await sendOffscreenDataMessage('INSERT_DB', 'UPSERT_EMPLOYEE_LINIE', payload);
 			},
+			IMPORT_SAP_ZEITNACHWEIS: async (payload) => {
+				return await sendOffscreenDataMessage('INSERT_DB', 'IMPORT_SAP_ZEITNACHWEIS', payload);
+			},
 			IMPORT_JAHRESTOURENPLAN: async (payload) => {
 				return await sendOffscreenDataMessage('INSERT_DB', 'IMPORT_JAHRESTOURENPLAN', payload);
 			}
@@ -154,6 +157,9 @@ async function initWorker() {
 					'DELETE_EMPLOYEE_ARBEITSVERHAELTNIS',
 					payload
 				);
+			},
+			DELETE_SAP_ZEITNACHWEIS: async (payload) => {
+				return await sendOffscreenDataMessage('DELETE_DB', 'DELETE_SAP_ZEITNACHWEIS', payload);
 			},
 			DELETE_EMPLOYEE_LINIE: async (payload) => {
 				return await sendOffscreenDataMessage('DELETE_DB', 'DELETE_EMPLOYEE_LINIE', payload);

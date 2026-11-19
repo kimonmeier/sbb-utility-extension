@@ -6,6 +6,10 @@
 	import { alertQueue } from '$lib/stores/alert';
 	import { selectedYear } from '$lib/stores/selectedYear';
 	import { formatSaldo, formatStunden, parseStunden } from '$lib/utils/stunden';
+	import { lesePdfZeilen } from '$lib/utils/pdf-zeilen';
+	import { parseZeitnachweis } from '$background/caluclations/glz/zeitnachweis';
+	import type { ImportierterMonat } from '$background/caluclations/glz/store';
+	import { Trash } from '$lib/icons';
 
 	const props: {
 		employeeId: string;
@@ -15,6 +19,8 @@
 	let soll: string[] = $state(Array(12).fill(''));
 	let uebertrag: string = $state('');
 	let vorschlag: number | null = $state(null);
+	let importierteMonate: ImportierterMonat[] = $state([]);
+	let importLaeuft = $state(false);
 
 	const monatsNamen = $derived(
 		Array.from({ length: 12 }, (_, index) =>
@@ -42,6 +48,7 @@
 					? ''
 					: formatStunden(result.eingaben.uebertragMinuten);
 			vorschlag = result.vorschlagUebertragMinuten ?? null;
+			importierteMonate = result.importierteMonate ?? [];
 		} else {
 			alertQueue.queue({
 				type: 'error',
@@ -78,6 +85,103 @@
 			alertQueue.queue({
 				type: 'error',
 				message: m.employee_glz_error_save({ error: result.error ?? '' })
+			});
+		}
+	}
+
+	function monatsLabel(jahrMonat: { jahr: number; monat: number }): string {
+		return `${monatsNamen[jahrMonat.monat - 1]} ${jahrMonat.jahr}`;
+	}
+
+	/** Prueft, ob der Name im Report zum Mitarbeiter passt (Reihenfolge egal). */
+	function nameStimmt(reportName: string | null, mitarbeiterName: string): boolean {
+		if (!reportName) {
+			return true;
+		}
+		const teile = (name: string) => new Set(name.toLowerCase().split(/\s+/).filter(Boolean));
+		const report = teile(reportName);
+		return [...teile(mitarbeiterName)].every((teil) => report.has(teil));
+	}
+
+	async function importierePdf(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const dateien = [...(input.files ?? [])];
+		input.value = '';
+		if (dateien.length === 0) {
+			return;
+		}
+
+		importLaeuft = true;
+		try {
+			const monate = [];
+			for (const datei of dateien) {
+				monate.push(...parseZeitnachweis(await lesePdfZeilen(datei)));
+			}
+
+			if (monate.length === 0 || monate.every((monat) => monat.tage.length === 0)) {
+				alertQueue.queue({ type: 'error', message: m.employee_glz_import_leer() });
+				return;
+			}
+
+			const mitarbeiter = await sendWorkerDataMessage('QUERY_DB', 'GET_EMPLOYEE_BY_ID', {
+				employeeId: props.employeeId
+			});
+			const fremd = monate.find(
+				(monat) => mitarbeiter.employee && !nameStimmt(monat.name, mitarbeiter.employee.name)
+			);
+			if (
+				fremd &&
+				!confirm(
+					m.employee_glz_import_name_warnung({
+						report: fremd.name ?? '',
+						mitarbeiter: mitarbeiter.employee?.name ?? ''
+					})
+				)
+			) {
+				return;
+			}
+
+			const result = await sendWorkerDataMessage('INSERT_DB', 'IMPORT_SAP_ZEITNACHWEIS', {
+				employeeId: props.employeeId,
+				monate
+			});
+
+			if (result.success) {
+				alertQueue.queue({
+					type: 'success',
+					message: m.employee_glz_import_ok({ monate: monate.map(monatsLabel).join(', ') })
+				});
+				await fetchEingaben(parseInt(jahr, 10));
+			} else {
+				alertQueue.queue({
+					type: 'error',
+					message: m.employee_glz_import_error({ error: result.error ?? '' })
+				});
+			}
+		} catch (error) {
+			console.error('Error reading SAP Zeitnachweis:', error);
+			alertQueue.queue({
+				type: 'error',
+				message: m.employee_glz_import_error({ error: String(error) })
+			});
+		} finally {
+			importLaeuft = false;
+		}
+	}
+
+	async function loescheImport(monat: ImportierterMonat) {
+		const result = await sendWorkerDataMessage('DELETE_DB', 'DELETE_SAP_ZEITNACHWEIS', {
+			employeeId: props.employeeId,
+			jahr: monat.jahr,
+			monat: monat.monat
+		});
+
+		if (result.success) {
+			await fetchEingaben(parseInt(jahr, 10));
+		} else {
+			alertQueue.queue({
+				type: 'error',
+				message: m.employee_glz_import_error({ error: result.error ?? '' })
 			});
 		}
 	}
@@ -125,4 +229,44 @@
 
 		<Button class="mt-4 w-full" onclick={saveEingaben}>{m.employee_glz_submit()}</Button>
 	</fieldset>
+
+	<div class="border-base-300 mt-4 pt-4 border-t">
+		<p class="font-medium">{m.employee_glz_import_title()}</p>
+		<p class="text-sm text-neutral mt-1">{m.employee_glz_import_hint()}</p>
+		<input
+			type="file"
+			accept="application/pdf"
+			multiple
+			class="file-input file-input-bordered mt-2 w-full"
+			disabled={importLaeuft}
+			onchange={importierePdf}
+		/>
+		{#if importLaeuft}
+			<p class="text-sm mt-2 opacity-70">{m.employee_glz_import_laeuft()}</p>
+		{/if}
+
+		{#if importierteMonate.length > 0}
+			<ul class="mt-3 gap-1 text-sm flex flex-col">
+				{#each importierteMonate as monat (`${monat.jahr}-${monat.monat}`)}
+					<li class="gap-2 flex items-center justify-between">
+						<span>
+							{m.employee_glz_import_eintrag({
+								monat: monatsLabel(monat),
+								tage: monat.tage,
+								saldo:
+									monat.saldoGesamtMinuten === null ? '–' : formatSaldo(monat.saldoGesamtMinuten)
+							})}
+						</span>
+						<button
+							class="btn btn-ghost btn-xs"
+							aria-label={m.employee_glz_import_loeschen()}
+							onclick={() => loescheImport(monat)}
+						>
+							<Trash size={14} />
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</div>
 </div>

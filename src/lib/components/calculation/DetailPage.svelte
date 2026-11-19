@@ -274,18 +274,35 @@
 							<th>{m.calc_glz_soll()}</th>
 							<th>{m.calc_glz_ist()}</th>
 							<th>{m.calc_glz_geschaetzt()}</th>
+							<th>{m.calc_glz_ueberzeit()}</th>
 							<th>{m.calc_glz_saldo()}</th>
+							<th>{m.calc_glz_sap_saldo()}</th>
 						</tr>
 					</thead>
 					<tbody>
 						{#each calculation.glz.monate as monat (monat.monat)}
 							<tr class={monat.sollMinuten === null ? 'opacity-50' : ''}>
-								<td>{monatsName(monat.monat)}</td>
+								<td>
+									{monatsName(monat.monat)}
+									{#if monat.sapTage > 0}
+										<span class="badge badge-sm badge-primary ml-1">SAP</span>
+									{/if}
+								</td>
 								<td>{monat.sollMinuten === null ? '–' : formatStunden(monat.sollMinuten)}</td>
 								<td>{formatStunden(monat.istMinuten)}</td>
 								<td>{monat.geschaetztMinuten > 0 ? formatStunden(monat.geschaetztMinuten) : '–'}</td
 								>
+								<td>{monat.ueberzeitMinuten > 0 ? formatStunden(monat.ueberzeitMinuten) : '–'}</td>
 								<td class={balanceClass(monat.saldoMinuten)}>{formatSaldo(monat.saldoMinuten)}</td>
+								<td>
+									{#if monat.sapSaldoMinuten != null}
+										<span class={balanceClass(monat.sapSaldoMinuten)}>
+											{formatSaldo(monat.sapSaldoMinuten)}
+										</span>
+									{:else}
+										–
+									{/if}
+								</td>
 							</tr>
 						{/each}
 					</tbody>

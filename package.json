@@ -46,6 +46,7 @@
 		"@inlang/paraglide-js": "^2.24.1",
 		"@libsql/client": "^0.17.4",
 		"@lucide/svelte": "^0.546.0",
+		"pdfjs-dist": "4.10.38",
 		"sqlocal": "^0.18.0"
 	}
 }

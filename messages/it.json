@@ -212,7 +212,7 @@
 	"calc_glz_geschaetzt": "di cui stimato",
 	"calc_glz_saldo": "Saldo",
 	"calc_glz_monate_ohne_soll": "Senza obiettivo e quindi esclusi dal saldo: {monate}.",
-	"calc_glz_regeln": "I turni contano con il tempo retribuito. Malattia, infortunio, vacanze e trasloco contano 8.2 h per giorno lavorativo; i giorni ridotti come RT/CT, nonché RT, CT e congedo non retribuito contano 0 h. Se manca il tempo retribuito (anche per i giorni proiettati), si stimano 8.2 h.",
+	"calc_glz_regeln": "I turni contano con il tempo retribuito. Il lavoro oltre 15 minuti dopo la fine del turno assegnato originariamente va su Straordinario 1; se il turno sostitutivo è più corto, la differenza viene accreditata. Malattia, infortunio, vacanze e trasloco contano 8.2 h per giorno lavorativo; i giorni ridotti come RT/CT, nonché RT, CT e congedo non retribuito contano 0 h. Se manca il tempo retribuito (anche per i giorni proiettati), si stimano 8.2 h. I mesi con «SAP» provengono da un giustificativo orario importato.",
 	"employee_glz_legend": "Obiettivo GLZ",
 	"employee_glz_hint": "Obiettivo mensile e riporto in ore, ad es. 165.5, 165,5 o 165:30. Un mese vuoto è considerato non registrato.",
 	"employee_glz_year_label": "Anno",
@@ -223,5 +223,16 @@
 	"employee_glz_saved": "Obiettivo GLZ salvato.",
 	"employee_glz_error_fetch": "Errore durante il recupero dell'obiettivo GLZ: {error}",
 	"employee_glz_error_save": "Errore durante il salvataggio dell'obiettivo GLZ: {error}",
-	"employee_glz_error_invalid": "Inserire ore valide, ad es. 165.5 o 165:30."
+	"employee_glz_error_invalid": "Inserire ore valide, ad es. 165.5 o 165:30.",
+	"calc_glz_ueberzeit": "Straordinario 1",
+	"calc_glz_sap_saldo": "Saldo SAP",
+	"employee_glz_import_title": "Importa giustificativo orario SAP",
+	"employee_glz_import_hint": "Caricare il PDF della lista del giustificativo orario (Reportausgabe). Per tutti i giorni del report vale poi il tempo SAP; obiettivo mensile e riporto vengono ripresi.",
+	"employee_glz_import_laeuft": "Lettura del report...",
+	"employee_glz_import_ok": "Importato: {monate}",
+	"employee_glz_import_leer": "Nessun giustificativo orario trovato nel PDF.",
+	"employee_glz_import_error": "Errore durante l'importazione del giustificativo orario: {error}",
+	"employee_glz_import_name_warnung": "Il report appartiene a «{report}», il dipendente si chiama «{mitarbeiter}». Importare comunque?",
+	"employee_glz_import_eintrag": "{monat}: {tage} giorni, saldo SAP {saldo} h",
+	"employee_glz_import_loeschen": "Elimina importazione"
 }

@@ -7,6 +7,11 @@ import {
 } from '$background/db/schema';
 import { SopreDepot, SopreTourType, type SopreMonthsRequest } from './types/sopretypes';
 import { sbbClient, toUserFacingSbbError } from './sbbclient';
+import {
+	applyTourDetailFields,
+	copyPersistedDetailFields,
+	mussDetailNeuLaden
+} from './tour-detail';
 import { db } from '$background/db/db';
 import { isFerienType } from '$background/caluclations/tour-helper';
 import { ladeAppModeSettings } from '$background/db/appSettings';
@@ -180,34 +185,57 @@ async function processTourenData(
 	token: string,
 	existingTourenByDay: Map<number, PersistedTour>
 ): Promise<SBBUtilityTouren[]> {
-	return Promise.all(
-		tourItems.map(async (item) => {
-			const tour = createBaseTour(item, userId);
-			const existingTour = existingTourenByDay.get(tour.datum.getTime());
+	return mapMitLimit(tourItems, DETAIL_PARALLEL, async (item) => {
+		const tour = createBaseTour(item, userId);
+		const existingTour = existingTourenByDay.get(tour.datum.getTime());
 
-			if (item.dayOff) {
-				tour.abkuerzung = parseTourType(item.abkuerzung!);
-				return tour;
-			}
-
-			if (!item.tournummer) {
-				applyReserveFields(item, tour);
-				return tour;
-			}
-
-			applyPlannedTourFields(item, tour);
-
-			if (existingTour && isSameBaseTour(existingTour, tour)) {
-				copyPersistedDetailFields(existingTour, tour);
-				return tour;
-			}
-
-			const tourDetail = await fetchTourDetailSafely(token, item.mitarbeiterTourId);
-			applyTourDetailFields(tour, tourDetail);
-
+		if (item.dayOff) {
+			tour.abkuerzung = parseTourType(item.abkuerzung!);
 			return tour;
-		})
-	);
+		}
+
+		if (!item.tournummer) {
+			applyReserveFields(item, tour);
+			return tour;
+		}
+
+		applyPlannedTourFields(item, tour);
+
+		if (existingTour && isSameBaseTour(existingTour, tour) && !mussDetailNeuLaden(existingTour)) {
+			copyPersistedDetailFields(existingTour, tour);
+			return tour;
+		}
+
+		const tourDetail = await fetchTourDetailSafely(token, item.mitarbeiterTourId);
+		if (tourDetail) {
+			applyTourDetailFields(tour, item.date, tourDetail);
+		} else if (existingTour) {
+			// Fehlgeschlagen: lieber die alten Werte behalten als leere.
+			copyPersistedDetailFields(existingTour, tour);
+		}
+
+		return tour;
+	});
+}
+
+/** Hoechstens so viele Tourendetails gleichzeitig, um die SBB-API zu schonen. */
+const DETAIL_PARALLEL = 6;
+
+async function mapMitLimit<T, R>(
+	items: T[],
+	limit: number,
+	fn: (item: T) => Promise<R>
+): Promise<R[]> {
+	const ergebnisse: R[] = new Array(items.length);
+	let naechster = 0;
+	const arbeiter = Array.from({ length: Math.min(limit, items.length) }, async () => {
+		while (naechster < items.length) {
+			const index = naechster++;
+			ergebnisse[index] = await fn(items[index]);
+		}
+	});
+	await Promise.all(arbeiter);
+	return ergebnisse;
 }
 
 /**
@@ -357,7 +385,14 @@ function buildTourUpdatePayload(row: SBBUtilityTouren) {
 		schichtdauer: row.schichtdauer,
 		arbeitszeit: row.arbeitszeit,
 		bezahlteZeit: row.bezahlteZeit,
-		bezahltePause: row.bezahltePause
+		bezahltePause: row.bezahltePause,
+		detailGeladenAm: row.detailGeladenAm,
+		initialStartTime: row.initialStartTime,
+		initialEndTime: row.initialEndTime,
+		originalTourNumber: row.originalTourNumber,
+		originalStartTime: row.originalStartTime,
+		originalEndTime: row.originalEndTime,
+		originalArbeitszeit: row.originalArbeitszeit
 	};
 }
 
@@ -394,6 +429,12 @@ function applyPlannedTourFields(item: TourItem, tour: SBBUtilityTouren): void {
 	tour.endTime = parseZonedDateTime(`${endDate} ${item.tourEndzeit}`);
 	tour.depot = parseStandort(item.startStandort);
 	tour.tourSuffix = item.tourSuffix;
+
+	// Eine Aenderung durch die Disposition laesst Tour und Zeiten manchmal gleich,
+	// zieht aber ein neues Detail nach sich.
+	if (item.lastEdit) {
+		tour.lastEdited = parseZonedDateTime(item.lastEdit);
+	}
 }
 
 async function fetchTourDetailSafely(token: string, mitarbeiterTourId?: number | null) {
@@ -409,22 +450,6 @@ async function fetchTourDetailSafely(token: string, mitarbeiterTourId?: number |
 			toUserFacingSbbError(error, 'Failed to fetch tour detail from SBB API.')
 		);
 		return null;
-	}
-}
-
-function applyTourDetailFields(
-	tour: SBBUtilityTouren,
-	tourDetail: Awaited<ReturnType<typeof fetchTourDetailSafely>>
-) {
-	if (tourDetail?.tourdetailDTO) {
-		tour.schichtdauer = parseDurationToMinutes(tourDetail.tourdetailDTO.schichtdauer);
-		tour.arbeitszeit = parseDurationToMinutes(tourDetail.tourdetailDTO.arbeitszeit);
-		tour.bezahlteZeit = parseDurationToMinutes(tourDetail.tourdetailDTO.bezahlteZeit);
-		tour.bezahltePause = parseDurationToMinutes(tourDetail.tourdetailDTO.bezahltePause);
-	}
-
-	if (tourDetail?.zuteilungsbemerkung) {
-		tour.aenderungKommentar = tourDetail.zuteilungsbemerkung;
 	}
 }
 
@@ -470,17 +495,6 @@ function isSameBaseTour(existingTour: typeof touren.$inferSelect, nextTour: SBBU
 	return true;
 }
 
-function copyPersistedDetailFields(
-	existingTour: typeof touren.$inferSelect,
-	nextTour: SBBUtilityTouren
-) {
-	nextTour.schichtdauer = existingTour.schichtdauer ?? undefined;
-	nextTour.arbeitszeit = existingTour.arbeitszeit ?? undefined;
-	nextTour.bezahlteZeit = existingTour.bezahlteZeit ?? undefined;
-	nextTour.bezahltePause = existingTour.bezahltePause ?? undefined;
-	nextTour.aenderungKommentar = existingTour.aenderungKommentar ?? undefined;
-}
-
 function parseStandort(standort: string | undefined): SopreDepot {
 	if (standort === 'OL') {
 		return SopreDepot.OLTEN;
@@ -491,39 +505,4 @@ function parseStandort(standort: string | undefined): SopreDepot {
 
 function parseTourType(abkuerzung: string): SopreTourType {
 	return TOUR_TYPE_BY_CODE[abkuerzung] ?? SopreTourType.UNBEKANNT;
-}
-
-function parseDurationToMinutes(value?: string | null): number | undefined {
-	const trimmed = value?.trim();
-	if (!trimmed) {
-		return undefined;
-	}
-
-	if (/^\d+$/.test(trimmed)) {
-		return parseInt(trimmed, 10);
-	}
-
-	const hhmmMatch = trimmed.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-	if (hhmmMatch) {
-		const hours = parseInt(hhmmMatch[1], 10);
-		const minutes = parseInt(hhmmMatch[2], 10);
-		const seconds = hhmmMatch[3] ? parseInt(hhmmMatch[3], 10) : 0;
-		return hours * 60 + minutes + (seconds >= 30 ? 1 : 0);
-	}
-
-	const isoMatch = trimmed.match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/i);
-	if (isoMatch) {
-		const hours = isoMatch[1] ? parseInt(isoMatch[1], 10) : 0;
-		const minutes = isoMatch[2] ? parseInt(isoMatch[2], 10) : 0;
-		return hours * 60 + minutes;
-	}
-
-	const humanMatch = trimmed.match(/^(\d+)\s*h(?:\s*(\d+)\s*m?)?$/i);
-	if (humanMatch) {
-		const hours = parseInt(humanMatch[1], 10);
-		const minutes = humanMatch[2] ? parseInt(humanMatch[2], 10) : 0;
-		return hours * 60 + minutes;
-	}
-
-	return undefined;
 }

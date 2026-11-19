@@ -42,7 +42,10 @@ import { sendWorkerMessage } from './messages/messageSender';
 import { ladeJahresDaten } from './caluclations/jahres-daten';
 import {
 	berechneGlzFuerJahr,
+	importiereZeitnachweis,
 	ladeGlzEingaben,
+	ladeImportierteMonate,
+	loescheZeitnachweis,
 	speichereGlzEingaben,
 	vorschlagUebertrag
 } from './caluclations/glz/store';
@@ -293,12 +296,13 @@ createOffscreenListener({
 		},
 		GET_EMPLOYEE_GLZ_EINGABEN: async (payload) => {
 			try {
-				const [eingaben, vorschlagUebertragMinuten] = await Promise.all([
+				const [eingaben, vorschlagUebertragMinuten, importierteMonate] = await Promise.all([
 					ladeGlzEingaben(payload.employeeId, payload.jahr),
-					vorschlagUebertrag(payload.employeeId, payload.jahr)
+					vorschlagUebertrag(payload.employeeId, payload.jahr),
+					ladeImportierteMonate(payload.employeeId)
 				]);
 
-				return { success: true, eingaben, vorschlagUebertragMinuten };
+				return { success: true, eingaben, vorschlagUebertragMinuten, importierteMonate };
 			} catch (error) {
 				console.error('Error querying GLZ inputs:', error);
 				return { success: false, error: String(error) };
@@ -661,6 +665,15 @@ createOffscreenListener({
 				return { success: false, error: String(error) };
 			}
 		},
+		IMPORT_SAP_ZEITNACHWEIS: async (payload) => {
+			try {
+				await importiereZeitnachweis(payload.employeeId, payload.monate);
+				return { success: true };
+			} catch (error) {
+				console.error('Error importing SAP Zeitnachweis:', error);
+				return { success: false, error: String(error) };
+			}
+		},
 		IMPORT_JAHRESTOURENPLAN: async (payload) => {
 			try {
 				const datei = await importiereJahrestourenplan(payload.json);
@@ -755,6 +768,15 @@ createOffscreenListener({
 				return { success: true };
 			} catch (error) {
 				console.error('Error deleting employeeArbeitsverhaeltnis:', error);
+				return { success: false, error: String(error) };
+			}
+		},
+		DELETE_SAP_ZEITNACHWEIS: async (payload) => {
+			try {
+				await loescheZeitnachweis(payload.employeeId, payload.jahr, payload.monat);
+				return { success: true };
+			} catch (error) {
+				console.error('Error deleting SAP Zeitnachweis:', error);
 				return { success: false, error: String(error) };
 			}
 		},

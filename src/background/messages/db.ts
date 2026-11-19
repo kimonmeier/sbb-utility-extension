@@ -5,7 +5,8 @@ import type { SopreDepot, SopreTourType } from '$background/api/types/sopretypes
 import type { FehlenderTag, ManuellerTag } from '$background/db/manuelleTage';
 import type { AppMode, AppModeSettings } from '$background/db/appSettings';
 import type { GlzMonat } from '$background/caluclations/glz/glz';
-import type { GlzEingaben } from '$background/caluclations/glz/store';
+import type { GlzEingaben, ImportierterMonat } from '$background/caluclations/glz/store';
+import type { ZeitnachweisMonat } from '$background/caluclations/glz/zeitnachweis';
 
 type QueryRequest = {
 	GET_APP_MODE: {
@@ -80,6 +81,7 @@ type QueryRequest = {
 			success: boolean;
 			eingaben?: GlzEingaben;
 			vorschlagUebertragMinuten?: number | null;
+			importierteMonate?: ImportierterMonat[];
 			error?: string;
 		};
 	};
@@ -215,6 +217,10 @@ type PostCommandRequest = {
 		payload: { employeeId: string; jahr: number; planId: string; linie: number };
 		response: { success: boolean; error?: string };
 	};
+	IMPORT_SAP_ZEITNACHWEIS: {
+		payload: { employeeId: string; monate: ZeitnachweisMonat[] };
+		response: { success: boolean; error?: string };
+	};
 	IMPORT_JAHRESTOURENPLAN: {
 		payload: { json: string };
 		response: { success: boolean; gruppen?: number; error?: string };
@@ -246,6 +252,10 @@ type DeleteCommandRequest = {
 	};
 	DELETE_EMPLOYEE_ARBEITSVERHAELTNIS: {
 		payload: { id: string };
+		response: { success: boolean; error?: string };
+	};
+	DELETE_SAP_ZEITNACHWEIS: {
+		payload: { employeeId: string; jahr: number; monat: number };
 		response: { success: boolean; error?: string };
 	};
 	DELETE_EMPLOYEE_LINIE: {

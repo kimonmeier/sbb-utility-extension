@@ -23,6 +23,8 @@ const BACKUP_TABLES: Record<string, SQLiteTable> = {
 	employeeLinie: schema.employeeLinie,
 	glzSoll: schema.glzSoll,
 	glzUebertrag: schema.glzUebertrag,
+	sapZeitnachweisTag: schema.sapZeitnachweisTag,
+	sapZeitnachweisMonat: schema.sapZeitnachweisMonat,
 	appSettings: schema.appSettings
 };
 

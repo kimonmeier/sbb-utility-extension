@@ -39,7 +39,20 @@ export const touren = sqliteTable(
 		lastEdited: integer('last_edited', { mode: 'timestamp' }),
 		startTime: integer('start_time', { mode: 'timestamp' }),
 		endTime: integer('end_time', { mode: 'timestamp' }),
-		quelle: text('quelle').$type<TourQuelle>().notNull().default('SYNC')
+		quelle: text('quelle').$type<TourQuelle>().notNull().default('SYNC'),
+		/** Wann das Tourendetail zuletzt geladen wurde; null = nie. */
+		detailGeladenAm: integer('detail_geladen_am', { mode: 'timestamp' }),
+		/** Arbeitsbeginn/-ende laut Plan, bevor sich der Tag verschoben hat. */
+		initialStartTime: integer('initial_start_time', { mode: 'timestamp' }),
+		initialEndTime: integer('initial_end_time', { mode: 'timestamp' }),
+		/**
+		 * Die Schicht, die diese Tour ersetzt hat. Gegen sie rechnet SAP die
+		 * Gutschrift "Dif. Urspr. Arbeitsschicht" und die Ueberzeit.
+		 */
+		originalTourNumber: text('original_tour_number'),
+		originalStartTime: integer('original_start_time', { mode: 'timestamp' }),
+		originalEndTime: integer('original_end_time', { mode: 'timestamp' }),
+		originalArbeitszeit: integer('original_arbeitszeit')
 	},
 	(table) => [unique().on(table.employee, table.datum)]
 );
@@ -262,4 +275,54 @@ export const glzUebertrag = sqliteTable(
 		uebertragMinuten: integer('uebertrag_minuten').notNull()
 	},
 	(table) => [unique().on(table.employee, table.jahr)]
+);
+
+/**
+ * Ein Tag aus einem importierten SAP-Zeitnachweis. Fuer diese Tage gilt SAP,
+ * nicht die eigene Rechnung aus dem Tourendetail.
+ */
+export const sapZeitnachweisTag = sqliteTable(
+	'sap_zeitnachweis_tag',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		employee: text('employee_id')
+			.notNull()
+			.references(() => employee.id, { onDelete: 'cascade' }),
+		/** "YYYY-MM-DD" */
+		datum: text('datum').notNull(),
+		text: text('text').notNull(),
+		istMinuten: integer('ist_minuten').notNull(),
+		nachtdienst1Minuten: integer('nachtdienst1_minuten').notNull(),
+		nachtdienst2Minuten: integer('nachtdienst2_minuten').notNull(),
+		pausenzuschlagMinuten: integer('pausenzuschlag_minuten').notNull(),
+		totalMinuten: integer('total_minuten').notNull(),
+		ueberzeitMinuten: integer('ueberzeit_minuten').notNull()
+	},
+	(table) => [unique().on(table.employee, table.datum)]
+);
+
+/** Summenuebersicht eines importierten SAP-Zeitnachweises. */
+export const sapZeitnachweisMonat = sqliteTable(
+	'sap_zeitnachweis_monat',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		employee: text('employee_id')
+			.notNull()
+			.references(() => employee.id, { onDelete: 'cascade' }),
+		jahr: integer('jahr').notNull(),
+		monat: integer('monat').notNull(),
+		sollMinuten: integer('soll_minuten'),
+		istMinuten: integer('ist_minuten'),
+		vorperiodeMinuten: integer('vorperiode_minuten'),
+		saldoMonatMinuten: integer('saldo_monat_minuten'),
+		saldoGesamtMinuten: integer('saldo_gesamt_minuten'),
+		importiertAm: integer('importiert_am', { mode: 'timestamp' })
+			.notNull()
+			.$defaultFn(() => new Date())
+	},
+	(table) => [unique().on(table.employee, table.jahr, table.monat)]
 );

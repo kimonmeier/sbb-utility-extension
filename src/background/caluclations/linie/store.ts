@@ -261,6 +261,13 @@ export async function ladeHochrechnungAlsTourRows(
 		lastEdited: null,
 		startTime: null,
 		endTime: null,
+		detailGeladenAm: null,
+		initialStartTime: null,
+		initialEndTime: null,
+		originalTourNumber: null,
+		originalStartTime: null,
+		originalEndTime: null,
+		originalArbeitszeit: null,
 		// Die Engine wertet die Quelle nicht aus; hochgerechnete Tage sind keine Handeintraege.
 		quelle: 'SYNC'
 	}));
