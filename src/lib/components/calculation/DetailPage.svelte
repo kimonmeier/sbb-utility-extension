@@ -11,6 +11,9 @@
 	import { ChevronLeft, Calculator } from '$lib/icons';
 	import type { AccountId } from '$background/caluclations/types';
 	import type { CalculationLogEntry } from '$background/caluclations/rules/types';
+	import type { GlzMonat } from '$background/caluclations/glz/glz';
+	import { getLocale } from '@/paraglide/runtime.js';
+	import { formatSaldo, formatStunden } from '$lib/utils/stunden';
 
 	const props: {
 		employeeId: string;
@@ -25,6 +28,12 @@
 		ferienAnteil: { ruhetage: number; kompensationstage: number };
 		kuerzungen: { ruhetage: number; kompensationstage: number; ferien: number };
 		aktuell: Partial<Record<AccountId, number>>;
+		glz: {
+			uebertragMinuten: number;
+			monate: GlzMonat[];
+			endsaldoMinuten: number;
+			monateOhneSoll: number[];
+		};
 		log: CalculationLogEntry[];
 	};
 
@@ -74,8 +83,16 @@
 
 	// "Prognose" (scores.*) is the projected year-end balance computed by the rule
 	// engine; "Aktuell" is the last known balance from a real SAP Zeitkonto snapshot.
-	// Konto 5 (GLZ-Saldo) has no engine calculation yet, so its Prognose/Differenz
-	// stay unavailable on purpose.
+	// Konto 5 (GLZ-Saldo) is computed in hours from the monthly Soll; without any
+	// Soll entered there is nothing to compare, so its Prognose stays unavailable.
+	const glzErfasst = $derived(!!calculation && calculation.glz.monateOhneSoll.length < 12);
+
+	function monatsName(monat: number): string {
+		return new Intl.DateTimeFormat(getLocale(), { month: 'long' }).format(
+			new Date(2026, monat - 1, 1)
+		);
+	}
+
 	const prognoseRows = $derived.by(() => {
 		if (!calculation) {
 			return [];
@@ -83,7 +100,11 @@
 
 		return (
 			[
-				{ accountId: '5', label: m.calc_konto_glz(), prognose: undefined },
+				{
+					accountId: '5',
+					label: m.calc_konto_glz(),
+					prognose: glzErfasst ? calculation.glz.endsaldoMinuten / 60 : undefined
+				},
 				{ accountId: '9040', label: m.calc_konto_ferien(), prognose: calculation.scores.ferien },
 				{
 					accountId: '9046',
@@ -233,7 +254,53 @@
 					</tbody>
 				</table>
 			</div>
-			<p class="text-xs mt-2 opacity-60">{m.calc_glz_not_available()}: {m.calc_konto_glz()}</p>
+			{#if !glzErfasst}
+				<p class="text-xs mt-2 opacity-60">{m.calc_glz_kein_soll()}</p>
+			{/if}
+		</div>
+
+		<div class="bg-base-100 rounded-3xl p-4">
+			<h3 class="text-xl w-full text-center">
+				{m.calc_glz_title({ year: String(calculation.year) })}
+			</h3>
+			<p class="text-sm mt-1 text-center opacity-70">
+				{m.calc_glz_subtitle({ uebertrag: formatSaldo(calculation.glz.uebertragMinuten) })}
+			</p>
+			<div class="mt-4 overflow-x-auto">
+				<table class="table w-full">
+					<thead>
+						<tr>
+							<th>{m.calc_glz_monat()}</th>
+							<th>{m.calc_glz_soll()}</th>
+							<th>{m.calc_glz_ist()}</th>
+							<th>{m.calc_glz_geschaetzt()}</th>
+							<th>{m.calc_glz_saldo()}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each calculation.glz.monate as monat (monat.monat)}
+							<tr class={monat.sollMinuten === null ? 'opacity-50' : ''}>
+								<td>{monatsName(monat.monat)}</td>
+								<td>{monat.sollMinuten === null ? '–' : formatStunden(monat.sollMinuten)}</td>
+								<td>{formatStunden(monat.istMinuten)}</td>
+								<td>{monat.geschaetztMinuten > 0 ? formatStunden(monat.geschaetztMinuten) : '–'}</td
+								>
+								<td class={balanceClass(monat.saldoMinuten)}>{formatSaldo(monat.saldoMinuten)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+			<div class="bg-base-200 rounded-2xl p-4 mt-4 text-sm gap-2 flex flex-col opacity-70">
+				{#if calculation.glz.monateOhneSoll.length > 0}
+					<p>
+						{m.calc_glz_monate_ohne_soll({
+							monate: calculation.glz.monateOhneSoll.map(monatsName).join(', ')
+						})}
+					</p>
+				{/if}
+				<p>{m.calc_glz_regeln()}</p>
+			</div>
 		</div>
 
 		<div class="bg-base-100 rounded-3xl p-4">

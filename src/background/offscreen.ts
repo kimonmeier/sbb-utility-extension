@@ -21,21 +21,12 @@ import { createOffscreenListener } from './messages/messageReciever';
 import { arrayBufferToBase64, base64ToArrayBuffer } from '$lib/utils/base64';
 import { CalulcationEngine } from './caluclations/engine';
 import type { CalculationLogEntry } from './caluclations/rules/types';
-import { RUHETAGE_SOLL, type AccountId, type TourRow } from './caluclations/types';
-import {
-	countSaturdaysInYear,
-	jahresGrenzen,
-	jahrInZurich,
-	toZonedDateKey
-} from './caluclations/date-helper';
+import { RUHETAGE_SOLL, type AccountId } from './caluclations/types';
+import { countSaturdaysInYear, jahrInZurich, toZonedDateKey } from './caluclations/date-helper';
 import { isKompensationstagType, isRuhetagType } from './caluclations/tour-helper';
 import { collectFerienChargeTargets } from './caluclations/holiday-schedule';
 import { collectKuerzungenChargeTargets } from './caluclations/kuerzungen-helper';
-import {
-	bewerteAlleGruppen,
-	erzeugeHochrechnung,
-	ladeHochrechnungAlsTourRows
-} from './caluclations/linie/store';
+import { bewerteAlleGruppen, erzeugeHochrechnung } from './caluclations/linie/store';
 import { importiereJahrestourenplan } from './db/jahrestourenplan';
 import {
 	ladeFehlendeUndManuelleTage,
@@ -48,37 +39,13 @@ import {
 	speichereAppModeSettings
 } from './db/appSettings';
 import { sendWorkerMessage } from './messages/messageSender';
-
-/**
- * Fuehrt echte und hochgerechnete Tage zu einer Liste zusammen. Hochgerechnet
- * wird nur fuer Tage ohne echte Tour, ein Ueberschreiben kann es also nicht
- * geben; sortiert wird trotzdem, damit die Ferien- und Kuerzungsregeln die
- * Tage in der richtigen Reihenfolge sehen.
- */
-function mergeTouren(echte: TourRow[], hochgerechnete: TourRow[]): TourRow[] {
-	return [...echte, ...hochgerechnete].sort((a, b) => a.datum.getTime() - b.datum.getTime());
-}
-
-/** Alles, was die Berechnung fuer einen Mitarbeiter in einem Jahr braucht. */
-async function ladeJahresDaten(employeeId: string, jahr: number) {
-	const { von, bis } = jahresGrenzen(jahr);
-	const echte = await db
-		.select()
-		.from(touren)
-		.where(and(eq(touren.employee, employeeId), gte(touren.datum, von), lte(touren.datum, bis)));
-	const ferienanspruch = await db.query.employeeFerienanspruch.findFirst({
-		where: (entry) => and(eq(entry.employee, employeeId), eq(entry.jahr, jahr))
-	});
-
-	// Die hochgerechneten Dezembertage zaehlen wie echte Touren mit.
-	const hochgerechnet = await ladeHochrechnungAlsTourRows(employeeId, jahr);
-
-	return {
-		alleZeilen: mergeTouren(echte, hochgerechnet),
-		hochgerechnet,
-		ferienAnspruchInTagen: ferienanspruch?.ferienAnspruchInTagen ?? 0
-	};
-}
+import { ladeJahresDaten } from './caluclations/jahres-daten';
+import {
+	berechneGlzFuerJahr,
+	ladeGlzEingaben,
+	speichereGlzEingaben,
+	vorschlagUebertrag
+} from './caluclations/glz/store';
 
 createOffscreenListener({
 	INIT_DB: async () => {
@@ -324,6 +291,19 @@ createOffscreenListener({
 				return { success: false, error: String(error) };
 			}
 		},
+		GET_EMPLOYEE_GLZ_EINGABEN: async (payload) => {
+			try {
+				const [eingaben, vorschlagUebertragMinuten] = await Promise.all([
+					ladeGlzEingaben(payload.employeeId, payload.jahr),
+					vorschlagUebertrag(payload.employeeId, payload.jahr)
+				]);
+
+				return { success: true, eingaben, vorschlagUebertragMinuten };
+			} catch (error) {
+				console.error('Error querying GLZ inputs:', error);
+				return { success: false, error: String(error) };
+			}
+		},
 		GET_EMPLOYEE_LINIEN_BEWERTUNG: async (payload) => {
 			try {
 				const bewertungen = await bewerteAlleGruppen(payload.employeeId, payload.jahr);
@@ -479,6 +459,8 @@ createOffscreenListener({
 					daten: hochgerechnet.map((tour) => toZonedDateKey(tour.datum))
 				};
 
+				const glz = await berechneGlzFuerJahr(payload.employeeId, year);
+
 				// Die Zeitkonten laufen pro Kalenderjahr; fuer ein vergangenes Jahr
 				// zaehlt deshalb der letzte Stand aus jenem Jahr, nicht der heutige.
 				const snapshots = await db.query.zeitkontenSnapshots.findMany({
@@ -515,6 +497,12 @@ createOffscreenListener({
 						ferienAnteil,
 						aktuell,
 						kuerzungen,
+						glz: {
+							uebertragMinuten: glz.uebertragMinuten,
+							monate: glz.monate,
+							endsaldoMinuten: glz.endsaldoMinuten,
+							monateOhneSoll: glz.monateOhneSoll
+						},
 						log: scores.log
 					}
 				};
@@ -624,6 +612,19 @@ createOffscreenListener({
 				return { success: true };
 			} catch (error) {
 				console.error('Error upserting employeeFerienanspruch:', error);
+				return { success: false, error: String(error) };
+			}
+		},
+		UPSERT_EMPLOYEE_GLZ_EINGABEN: async (payload) => {
+			try {
+				await speichereGlzEingaben(payload.employeeId, payload.jahr, {
+					sollProMonat: payload.sollProMonat,
+					uebertragMinuten: payload.uebertragMinuten
+				});
+
+				return { success: true };
+			} catch (error) {
+				console.error('Error upserting GLZ inputs:', error);
 				return { success: false, error: String(error) };
 			}
 		},

@@ -21,6 +21,8 @@ const BACKUP_TABLES: Record<string, SQLiteTable> = {
 	employeeArbeitsverhaeltnis: schema.employeeArbeitsverhaeltnis,
 	arbeitszeitManualKuerzungen: schema.arbeitszeitManualKuerzungen,
 	employeeLinie: schema.employeeLinie,
+	glzSoll: schema.glzSoll,
+	glzUebertrag: schema.glzUebertrag,
 	appSettings: schema.appSettings
 };
 

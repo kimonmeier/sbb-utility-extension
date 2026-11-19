@@ -4,6 +4,8 @@ import type { LinienZuweisungQuelle } from '$background/db/schema';
 import type { SopreDepot, SopreTourType } from '$background/api/types/sopretypes';
 import type { FehlenderTag, ManuellerTag } from '$background/db/manuelleTage';
 import type { AppMode, AppModeSettings } from '$background/db/appSettings';
+import type { GlzMonat } from '$background/caluclations/glz/glz';
+import type { GlzEingaben } from '$background/caluclations/glz/store';
 
 type QueryRequest = {
 	GET_APP_MODE: {
@@ -72,6 +74,15 @@ type QueryRequest = {
 			error?: string;
 		};
 	};
+	GET_EMPLOYEE_GLZ_EINGABEN: {
+		payload: { employeeId: string; jahr: number };
+		response: {
+			success: boolean;
+			eingaben?: GlzEingaben;
+			vorschlagUebertragMinuten?: number | null;
+			error?: string;
+		};
+	};
 	GET_EMPLOYEE_LINIEN_BEWERTUNG: {
 		payload: { employeeId: string; jahr: number };
 		response: {
@@ -137,6 +148,12 @@ type QueryRequest = {
 				hochgerechnet: { ruhetage: number; kompensationstage: number; daten: string[] };
 				ferienAnteil: { ruhetage: number; kompensationstage: number };
 				kuerzungen: { ruhetage: number; kompensationstage: number; ferien: number };
+				glz: {
+					uebertragMinuten: number;
+					monate: GlzMonat[];
+					endsaldoMinuten: number;
+					monateOhneSoll: number[];
+				};
 				aktuell: Partial<Record<AccountId, number>>;
 				log: CalculationLogEntry[];
 			};
@@ -188,6 +205,10 @@ type PostCommandRequest = {
 	};
 	INSERT_EMPLOYEE_ARBEITSVERHAELTNIS: {
 		payload: { employeeId: string; von: Date; pensumProzent: number };
+		response: { success: boolean; error?: string };
+	};
+	UPSERT_EMPLOYEE_GLZ_EINGABEN: {
+		payload: { employeeId: string; jahr: number } & GlzEingaben;
 		response: { success: boolean; error?: string };
 	};
 	UPSERT_EMPLOYEE_LINIE: {

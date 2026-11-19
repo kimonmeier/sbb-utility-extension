@@ -122,7 +122,6 @@
 	"calc_konto_ferien": "Ferien",
 	"calc_konto_ausgleichstage": "Ausgleichstage",
 	"calc_konto_ruhetage": "Ruhetage",
-	"calc_glz_not_available": "Berechnung folgt",
 
 	"calc_ruhetag_rechner_title": "Ruhetag Rechner {year}",
 	"calc_ruhetag_rechner_subtitle": "Berechnet das ganze Jahr ({from} bis {to}) nach Ziffer 72 GAV: {ruhetageSoll} Ruhetage und {kompensationstageSoll} Ausgleichstage.",
@@ -243,5 +242,27 @@
 	"tag_typ_nbu": "Nichtberufsunfall (NBU)",
 	"tag_typ_bu": "Berufsunfall (BU)",
 	"tag_typ_uub": "Unbezahlter Urlaub (UUB)",
-	"tag_typ_ww": "Wohnungswechsel"
+	"tag_typ_ww": "Wohnungswechsel",
+
+	"calc_glz_kein_soll": "Für den GLZ-Saldo ist noch kein Monatssoll erfasst (Mitarbeiter → GLZ-Soll).",
+	"calc_glz_title": "GLZ-Saldo {year}",
+	"calc_glz_subtitle": "Übertrag aus dem Vorjahr: {uebertrag} h. Alle Werte in Stunden.",
+	"calc_glz_monat": "Monat",
+	"calc_glz_soll": "Soll",
+	"calc_glz_ist": "Ist",
+	"calc_glz_geschaetzt": "davon geschätzt",
+	"calc_glz_saldo": "Saldo",
+	"calc_glz_monate_ohne_soll": "Ohne Soll und deshalb nicht im Saldo: {monate}.",
+	"calc_glz_regeln": "Touren zählen mit der bezahlten Zeit. Krankheit, Unfall, Ferien und Wohnungswechsel zählen 8.2 h pro Arbeitstag; Tage, die als RT/CT gekürzt werden, sowie RT, CT und unbezahlter Urlaub zählen 0 h. Fehlt die bezahlte Zeit (auch bei hochgerechneten Tagen), werden 8.2 h geschätzt.",
+	"employee_glz_legend": "GLZ-Soll",
+	"employee_glz_hint": "Monatssoll und Übertrag in Stunden, z. B. 165.5, 165,5 oder 165:30. Ein leerer Monat gilt als nicht erfasst.",
+	"employee_glz_year_label": "Jahr",
+	"employee_glz_uebertrag_label": "Übertrag aus dem Vorjahr",
+	"employee_glz_vorschlag": "Vorjahr übernehmen ({stunden} h)",
+	"employee_glz_soll_label": "Monatssoll",
+	"employee_glz_submit": "Speichern",
+	"employee_glz_saved": "GLZ-Soll gespeichert.",
+	"employee_glz_error_fetch": "Fehler beim Abrufen des GLZ-Solls: {error}",
+	"employee_glz_error_save": "Fehler beim Speichern des GLZ-Solls: {error}",
+	"employee_glz_error_invalid": "Bitte gültige Stunden eingeben, z. B. 165.5 oder 165:30."
 }

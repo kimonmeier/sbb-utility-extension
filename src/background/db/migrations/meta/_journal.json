@@ -57,6 +57,13 @@
       "when": 1793648064558,
       "tag": "0007_curly_ben_parker",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795115075050,
+      "tag": "0008_mean_bastion",
+      "breakpoints": true
     }
   ]
 }

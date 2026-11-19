@@ -7,6 +7,7 @@
 	import EmployeeFerienanspruch from './EmployeeFerienanspruch.svelte';
 	import EmployeeLinie from './EmployeeLinie.svelte';
 	import EmployeeArbeitsverhaeltnis from './EmployeeArbeitsverhaeltnis.svelte';
+	import EmployeeGlz from './EmployeeGlz.svelte';
 	import PageHeader from '$lib/components/PageHeader.svelte';
 	import { ChevronLeft, PersonStanding } from '$lib/icons';
 
@@ -57,6 +58,7 @@
 		<EmployeeFerienanspruch employeeId={props.employeeId} />
 		<EmployeeLinie employeeId={props.employeeId} />
 		<EmployeeArbeitsverhaeltnis employeeId={props.employeeId} />
+		<EmployeeGlz employeeId={props.employeeId} />
 	</div>
 {:else}
 	<div class="bg-base-100 rounded-t-3xl p-4">

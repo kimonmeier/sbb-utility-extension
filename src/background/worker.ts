@@ -93,6 +93,9 @@ async function initWorker() {
 			GET_EMPLOYEE_LINIE: async (payload) => {
 				return await sendOffscreenDataMessage('QUERY_DB', 'GET_EMPLOYEE_LINIE', payload);
 			},
+			GET_EMPLOYEE_GLZ_EINGABEN: async (payload) => {
+				return await sendOffscreenDataMessage('QUERY_DB', 'GET_EMPLOYEE_GLZ_EINGABEN', payload);
+			},
 			GET_EMPLOYEE_LINIEN_BEWERTUNG: async (payload) => {
 				return await sendOffscreenDataMessage('QUERY_DB', 'GET_EMPLOYEE_LINIEN_BEWERTUNG', payload);
 			}
@@ -120,6 +123,9 @@ async function initWorker() {
 					'INSERT_EMPLOYEE_ARBEITSVERHAELTNIS',
 					payload
 				);
+			},
+			UPSERT_EMPLOYEE_GLZ_EINGABEN: async (payload) => {
+				return await sendOffscreenDataMessage('INSERT_DB', 'UPSERT_EMPLOYEE_GLZ_EINGABEN', payload);
 			},
 			UPSERT_EMPLOYEE_LINIE: async (payload) => {
 				return await sendOffscreenDataMessage('INSERT_DB', 'UPSERT_EMPLOYEE_LINIE', payload);

@@ -85,7 +85,6 @@
 	"calc_konto_ferien": "Ferie",
 	"calc_konto_ausgleichstage": "Giorni di compensazione",
 	"calc_konto_ruhetage": "Giorni di riposo",
-	"calc_glz_not_available": "Calcolo in arrivo",
 
 	"calc_ruhetag_rechner_title": "Calcolatore giorni di riposo {year}",
 	"calc_ruhetag_rechner_subtitle": "Calcola l'intero anno ({from} - {to}) secondo la cifra 72 CCL: {ruhetageSoll} giorni di riposo e {kompensationstageSoll} giorni di compensazione.",
@@ -202,5 +201,27 @@
 	"tag_typ_nbu": "Infortunio non professionale (NBU)",
 	"tag_typ_bu": "Infortunio professionale (BU)",
 	"tag_typ_uub": "Congedo non pagato (UUB)",
-	"tag_typ_ww": "Trasloco"
+	"tag_typ_ww": "Trasloco",
+
+	"calc_glz_kein_soll": "Per il saldo GLZ non è ancora stato registrato un obiettivo mensile (Dipendente → Obiettivo GLZ).",
+	"calc_glz_title": "Saldo GLZ {year}",
+	"calc_glz_subtitle": "Riporto dall'anno precedente: {uebertrag} h. Tutti i valori in ore.",
+	"calc_glz_monat": "Mese",
+	"calc_glz_soll": "Obiettivo",
+	"calc_glz_ist": "Effettivo",
+	"calc_glz_geschaetzt": "di cui stimato",
+	"calc_glz_saldo": "Saldo",
+	"calc_glz_monate_ohne_soll": "Senza obiettivo e quindi esclusi dal saldo: {monate}.",
+	"calc_glz_regeln": "I turni contano con il tempo retribuito. Malattia, infortunio, vacanze e trasloco contano 8.2 h per giorno lavorativo; i giorni ridotti come RT/CT, nonché RT, CT e congedo non retribuito contano 0 h. Se manca il tempo retribuito (anche per i giorni proiettati), si stimano 8.2 h.",
+	"employee_glz_legend": "Obiettivo GLZ",
+	"employee_glz_hint": "Obiettivo mensile e riporto in ore, ad es. 165.5, 165,5 o 165:30. Un mese vuoto è considerato non registrato.",
+	"employee_glz_year_label": "Anno",
+	"employee_glz_uebertrag_label": "Riporto dall'anno precedente",
+	"employee_glz_vorschlag": "Riprendi anno precedente ({stunden} h)",
+	"employee_glz_soll_label": "Obiettivo mensile",
+	"employee_glz_submit": "Salva",
+	"employee_glz_saved": "Obiettivo GLZ salvato.",
+	"employee_glz_error_fetch": "Errore durante il recupero dell'obiettivo GLZ: {error}",
+	"employee_glz_error_save": "Errore durante il salvataggio dell'obiettivo GLZ: {error}",
+	"employee_glz_error_invalid": "Inserire ore valide, ad es. 165.5 o 165:30."
 }

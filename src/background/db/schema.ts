@@ -226,3 +226,40 @@ export const appSettings = sqliteTable('app_settings', {
 	key: text('key').primaryKey(),
 	value: text('value').notNull()
 });
+
+/**
+ * Monatssoll fuer das GLZ-Konto (Konto 5), pro Mitarbeiter von Hand erfasst.
+ * Ein fehlender Monat heisst "nicht erfasst", nicht "Soll 0".
+ */
+export const glzSoll = sqliteTable(
+	'glz_soll',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		employee: text('employee_id')
+			.notNull()
+			.references(() => employee.id, { onDelete: 'cascade' }),
+		jahr: integer('jahr').notNull(),
+		/** 1 = Januar .. 12 = Dezember */
+		monat: integer('monat').notNull(),
+		sollMinuten: integer('soll_minuten').notNull()
+	},
+	(table) => [unique().on(table.employee, table.jahr, table.monat)]
+);
+
+/** GLZ-Saldo, mit dem ein Jahr startet (Uebertrag aus dem Vorjahr). */
+export const glzUebertrag = sqliteTable(
+	'glz_uebertrag',
+	{
+		id: text('id')
+			.primaryKey()
+			.$defaultFn(() => crypto.randomUUID()),
+		employee: text('employee_id')
+			.notNull()
+			.references(() => employee.id, { onDelete: 'cascade' }),
+		jahr: integer('jahr').notNull(),
+		uebertragMinuten: integer('uebertrag_minuten').notNull()
+	},
+	(table) => [unique().on(table.employee, table.jahr)]
+);
