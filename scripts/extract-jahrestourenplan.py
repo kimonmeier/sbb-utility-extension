@@ -35,7 +35,7 @@ PagesConst = "Pages"
 PlanConst = "Plan"
 
 
-PLAN_OL = {
+PLAN_OL_2026 = {
     "version": 1,
     "depot": "OL",
     "jahr": 2026,
@@ -44,13 +44,49 @@ PLAN_OL = {
 }
 
 # Seitenindex (0-basiert) -> Kopfdaten der Gruppe auf dieser Seite.
-PAGES_OL = {
+PAGES_OL_2026 = {
     22: {"gruppe": "Gruppe 1", "wochenschema": "SCP_OL-OL 001-Lokführer-Gruppe 1"},
     48: {"gruppe": "Gruppe 2", "wochenschema": "SCP_OL-OL 002-Lokführer-Gruppe 2"},
     54: {"gruppe": "Gruppe 31 RES", "wochenschema": "SCP_OL-OL 031-Lokführer-Gruppe 31 RES"},
 }
 
-PLAN_BS = {
+PLAN_OL_2027 = {
+    "version": 1,
+    "depot": "OL",
+    "jahr": 2027,
+    "gueltigVon": "2026-12-13",
+    "gueltigBis": "2027-12-11",
+}
+
+# Seitenindex (0-basiert) -> Kopfdaten der Gruppe auf dieser Seite.
+PAGES_OL_2027 = {
+    20: {"gruppe": "Gruppe 1", "wochenschema": "SCP_OL-OL 001-Lokführer-Gruppe 1"},
+    46: {"gruppe": "Gruppe 2", "wochenschema": "SCP_OL-OL 002-Lokführer-Gruppe 2"},
+    54: {"gruppe": "Gruppe 31 RES", "wochenschema": "SCP_OL-OL 031-Lokführer-Gruppe 31 RES"},
+}
+
+PLAN_BS_2027 = {
+    "version": 1,
+    "depot": "BS",
+    "jahr": 2027,
+    "gueltigVon": "2026-12-13",
+    "gueltigBis": "2027-12-11",
+}
+
+PAGES_BS_2027 = {
+    14: {"gruppe": "Gruppe 1", "wochenschema": "SCP_BS-BS 001-Lokführer-Gruppe 1"},
+    28: {"gruppe": "Gruppe 2", "wochenschema": "SCP_BS-BS 002-Lokführer-Gruppe 2"},
+    41: {"gruppe": "Gruppe 11 ETR", "wochenschema": "SCP_BS-BS 011-Lokführer-Gruppe 11 ETR"},
+    56: {"gruppe": "Gruppe 13 ICE", "wochenschema": "SCP_BS-BS 013-Lokführer-Gruppe 13 ICE"},
+    67: {"gruppe": "Gruppe 31 RES", "wochenschema": "SCP_BS-BS 031-Lokführer-Gruppe 31 RES"},
+    78: {"gruppe": "Gruppe 32 RES", "wochenschema": "SCP_BS-BS 032-Lokführer-Gruppe 32 RES"},
+    80: {"gruppe": "Gruppe 33 RES", "wochenschema": "SCP_BS-BS 033-Lokführer-Gruppe 33 RES"},
+    81: {"gruppe": "Gruppe 34 RES", "wochenschema": "SCP_BS-BS 034-Lokführer-Gruppe 34 RES"},
+    82: {"gruppe": "Gruppe 35 RES", "wochenschema": "SCP_BS-BS 035-Lokführer-Gruppe 35 RES"},
+    83: {"gruppe": "Gruppe 36 RES", "wochenschema": "SCP_BS-BS 036-Lokführer-Gruppe 36 RES"},
+}
+
+PLAN_BS_2026 = {
     "version": 1,
     "depot": "BS",
     "jahr": 2026,
@@ -58,7 +94,7 @@ PLAN_BS = {
     "gueltigBis": "2026-12-12",
 }
 
-PAGES_BS = {
+PAGES_BS_2026 = {
     13: {"gruppe": "Gruppe 1", "wochenschema": "SCP_BS-BS 001-Lokführer-Gruppe 1"},
     27: {"gruppe": "Gruppe 2", "wochenschema": "SCP_BS-BS 002-Lokführer-Gruppe 2"},
     40: {"gruppe": "Gruppe 11 ETR", "wochenschema": "SCP_BS-BS 011-Lokführer-Gruppe 11 ETR"},
@@ -69,7 +105,20 @@ PAGES_BS = {
     78: {"gruppe": "Gruppe 34 RES", "wochenschema": "SCP_BS-BS 034-Lokführer-Gruppe 34 RES"},
 }
 
-PLAN_AA = {
+PLAN_AA_2027 = {
+    "version": 1,
+    "depot": "AA",
+    "jahr": 2027,
+    "gueltigVon": "2026-12-13",
+    "gueltigBis": "2027-12-11",
+}
+
+PAGES_AA_2027 = {
+    9: {"gruppe": "Gruppe 1", "wochenschema": "SCP_AA-AA 001-Lokführer-Gruppe 1"},
+    11: {"gruppe": "Gruppe 31 RES", "wochenschema": "SCP_AA-AA 031-Lokführer-Gruppe 31 RES"},
+}
+
+PLAN_AA_2026 = {
     "version": 1,
     "depot": "AA",
     "jahr": 2026,
@@ -77,23 +126,23 @@ PLAN_AA = {
     "gueltigBis": "2026-12-12",
 }
 
-PAGES_AA = {
+PAGES_AA_2026 = {
     9: {"gruppe": "Gruppe 31 RES", "wochenschema": "SCP_AA-AA 031-Lokführer-Gruppe 31 RES"},
     10: {"gruppe": "Gruppe 1", "wochenschema": "SCP_AA-AA 001-Lokführer-Gruppe 1"},
 }
 
 DEPOTS = {
     "OL": {
-        PlanConst: PLAN_OL,
-        PagesConst: PAGES_OL,
+        PlanConst: PLAN_OL_2027,
+        PagesConst: PAGES_OL_2027,
     },
     "BS": {
-        PlanConst: PLAN_BS,
-        PagesConst: PAGES_BS,
+        PlanConst: PLAN_BS_2027,
+        PagesConst: PAGES_BS_2027,
     },
     "AA": {
-        PlanConst: PLAN_AA,
-        PagesConst: PAGES_AA,
+        PlanConst: PLAN_AA_2027,
+        PagesConst: PAGES_AA_2027,
     }
 }
 
@@ -312,6 +361,35 @@ def column_x(words, label):
     return min(candidates)[1]
 
 
+def weekday_columns(page, weekday_x):
+    """Grenzen der 7 Wochentagsspalten aus den vertikalen Tabellenlinien.
+
+    Die Spaltenbreiten sind nicht einheitlich -- in Basel ist z.B. eine Spalte
+    mit langen Eintraegen dreimal so breit wie ihre Nachbarn, und das je Gruppe
+    anders. Massgebend sind deshalb die gezeichneten Trennlinien: jede Spalte
+    beginnt an der letzten Linie links ihres Kopfs, die Sa-Spalte endet an der
+    ersten Linie rechts ihres Kopfs.
+    """
+    rules = sorted({round(d["rect"].x0, 1) for d in page.get_drawings()
+                    if d["rect"].width < 2.5 and d["rect"].height > 50})
+
+    boundaries = []
+    for x in weekday_x:
+        left = [r for r in rules if r <= x + 1]
+        if not left:
+            break
+        boundaries.append(left[-1])
+    right = [r for r in rules if r > weekday_x[-1] + 1]
+
+    if len(boundaries) == 7 and right and boundaries == sorted(set(boundaries)):
+        return boundaries + [right[0]]
+
+    # Fallback ohne brauchbare Linien: Grenzen in der Mitte zwischen den Koepfen.
+    print("  Warnung: keine Spaltenlinien, Grenzen aus Kopfpositionen geschaetzt")
+    mids = [(a + b) / 2 for a, b in zip(weekday_x, weekday_x[1:])]
+    return [weekday_x[0] - 2] + mids + [page.rect.x1]
+
+
 def extract_group_text(page):
     """Extraktion fuer PDF-Varianten mit echter Textebene statt Vektorpfaden.
 
@@ -323,9 +401,7 @@ def extract_group_text(page):
     nr_x = column_x(words, "Nr")
     name_x = column_x(words, "Name")
     header_y = min(y0 for _x0, y0, _x1, _y1, text, *_ in words if text == "Nr")
-    weekday_x = [column_x(words, day) for day in WEEKDAYS]
-    column_width = weekday_x[1] - weekday_x[0]
-    boundaries = weekday_x + [weekday_x[-1] + column_width]
+    boundaries = weekday_columns(page, [column_x(words, day) for day in WEEKDAYS])
 
     # Die "Nr"-Spalte ist rechtsbuendig unter dem (linksbuendigen) Kopf "Nr"
     # platziert, deshalb reicht der Kopf bis zum naechsten Spaltenkopf "Name".
@@ -342,19 +418,35 @@ def extract_group_text(page):
 
     wochen = {}
     for y, nr in rows.items():
-        cells = [""] * 7
-        for x0, y0, _x1, _y1, text, *_ in words:
-            if abs(y0 - y) > 1.0 or x0 < boundaries[0] - 2:
+        parts = [[] for _ in range(7)]
+        for x0, y0, _x1, _y1, text, *_ in sorted(words, key=lambda w: w[0]):
+            if abs(y0 - y) > 1.0:
                 continue
             for index in range(7):
-                if boundaries[index] - 2 <= x0 < boundaries[index + 1] - 2:
-                    cells[index] += text
+                if boundaries[index] - 0.5 <= x0 < boundaries[index + 1] - 0.5:
+                    parts[index].append(text)
                     break
+        # Basel beschriftet Dispo-Touren ("8318 Disporeserve", "8515 Dispopdl");
+        # massgebend ist nur die Tournummer davor.
+        cells = [p[0] if len(p) > 1 and p[0].isdigit() else "".join(p) for p in parts]
         if any(entry == "" for entry in cells):
             raise SystemExit(f"Woche {nr}: unlesbare Eintraege {cells}")
         wochen[nr] = cells
 
     return finalize_weeks(len(rows), wochen)
+
+
+def header_count(words, label):
+    """Zahl hinter "<label> :" in der Kopfzeile, z.B. "Touren : 119"."""
+    hits = [(y0, x1) for _x0, y0, x1, _y1, text, *_ in words if text == label]
+    if not hits:
+        return None
+    y, x = min(hits)
+    numbers = sorted(
+        (x0, text) for x0, y0, _x1, _y1, text, *_ in words
+        if abs(y0 - y) < 2 and x0 > x and text.isdigit()
+    )
+    return int(numbers[0][1]) if numbers else None
 
 
 def dump(plan):
@@ -400,11 +492,23 @@ def main():
         eintraege = [entry for woche in wochen for entry in woche]
         touren = sum(1 for e in eintraege if e.isdigit() or e == "RES")
         frei = sum(1 for e in eintraege if e in ("RT", "CT"))
-        print(
+        summary = (
             f"  {header['gruppe']}: {zyklus} Wochen, {len(eintraege)} Eintraege"
             f" -- Touren: {touren}, Freie Tage: {frei}"
-            f"  (mit der Kopfzeile der PDF-Seite vergleichen)"
         )
+
+        words = page.get_text("words")
+        erwartet = (header_count(words, "Touren"), header_count(words, "Tage"))
+        if None in erwartet:
+            # Seiten ohne Textebene: Kopfzeile ist nicht maschinell lesbar.
+            print(f"{summary}  (mit der Kopfzeile der PDF-Seite vergleichen)")
+        elif erwartet != (touren, frei):
+            raise SystemExit(
+                f"{summary}\n  Kopfzeile der Seite {page_index} nennt"
+                f" Touren: {erwartet[0]}, Freie Tage: {erwartet[1]}"
+            )
+        else:
+            print(f"{summary}  (stimmt mit Kopfzeile ueberein)")
 
     plan = {**DEPOTS[depot][PlanConst], "gruppen": gruppen}
     with open(out_path, "w", encoding="utf-8") as handle:

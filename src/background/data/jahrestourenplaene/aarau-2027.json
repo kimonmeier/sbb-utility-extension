@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "depot": "AA",
+  "jahr": 2027,
+  "gueltigVon": "2026-12-13",
+  "gueltigBis": "2027-12-11",
+  "gruppen": [
+    {
+      "gruppe": "Gruppe 1",
+      "wochenschema": "SCP_AA-AA 001-Lokführer-Gruppe 1",
+      "zyklusLaenge": 22,
+      "wochen": [
+        ["RT", "101", "102", "103", "104", "RES", "106"],
+        ["RT", "CT", "107", "109", "108", "107", "RES"],
+        ["112", "CT", "RT", "102", "101", "103", "104"],
+        ["105", "106", "CT", "RT", "RES", "RES", "CT"],
+        ["RT", "107", "113", "CT", "RT", "102", "101"],
+        ["102", "105", "104", "106", "CT", "RT", "109"],
+        ["111", "RES", "109", "110", "111", "CT", "RT"],
+        ["104", "102", "103", "104", "106", "CT", "RT"],
+        ["RT", "109", "110", "111", "112", "108", "110"],
+        ["RT", "CT", "RES", "RES", "RES", "RES", "RES"],
+        ["RES", "CT", "RT", "107", "113", "111", "112"],
+        ["110", "113", "CT", "RT", "107", "112", "CT"],
+        ["RT", "RES", "RES", "CT", "RT", "115", "102"],
+        ["103", "104", "106", "105", "CT", "RT", "108"],
+        ["107", "112", "108", "112", "CT", "CT", "RT"],
+        ["101", "103", "101", "RES", "105", "106", "CT"],
+        ["RT", "108", "111", "113", "110", "109", "111"],
+        ["RT", "CT", "105", "RES", "103", "101", "103"],
+        ["106", "RT", "RT", "101", "102", "105", "107"],
+        ["109", "110", "CT", "RT", "109", "110", "CT"],
+        ["RT", "111", "112", "RT", "RT", "104", "105"],
+        ["108", "CT", "RT", "108", "RES", "113", "CT"]
+      ]
+    },
+    {
+      "gruppe": "Gruppe 31 RES",
+      "wochenschema": "SCP_AA-AA 031-Lokführer-Gruppe 31 RES",
+      "zyklusLaenge": 22,
+      "wochen": [
+        ["RT", "RES", "RES", "RES", "RES", "RES", "RES"],
+        ["RT", "RT", "RES", "RES", "RES", "RES", "RES"],
+        ["RES", "CT", "RT", "RES", "RES", "RES", "RES"],
+        ["RES", "RES", "CT", "RT", "RES", "RES", "CT"],
+        ["RT", "RES", "RES", "CT", "RT", "RES", "RES"],
+        ["RES", "RES", "RES", "RES", "CT", "RT", "RES"],
+        ["RES", "RES", "RES", "RES", "RES", "CT", "RT"],
+        ["RES", "RES", "RES", "RES", "RES", "CT", "RT"],
+        ["RT", "RES", "RES", "RES", "RES", "RES", "RES"],
+        ["RT", "RT", "RES", "RES", "RES", "RES", "RES"],
+        ["RES", "CT", "RT", "RES", "RES", "RES", "RES"],
+        ["RES", "RES", "CT", "RT", "RES", "RES", "CT"],
+        ["RT", "RES", "RES", "CT", "RT", "RES", "RES"],
+        ["RES", "RES", "RES", "RES", "CT", "RT", "RES"],
+        ["RES", "RES", "RES", "RES", "CT", "RT", "RT"],
+        ["RES", "RES", "RES", "RES", "RES", "RES", "CT"],
+        ["RT", "RES", "RES", "RES", "RES", "RES", "RES"],
+        ["RT", "RT", "RES", "RES", "RES", "RES", "RES"],
+        ["RES", "CT", "RT", "RES", "RES", "RES", "RES"],
+        ["RES", "RES", "CT", "RT", "RES", "RES", "CT"],
+        ["RT", "RES", "RES", "CT", "RT", "RES", "RES"],
+        ["RES", "CT", "RT", "RES", "RES", "RES", "CT"]
+      ]
+    }
+  ]
+}
