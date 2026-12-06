@@ -9,14 +9,20 @@ import {
 import { parseZonedDateTime } from '$background/caluclations/date-helper';
 import { SopreDepot } from '$background/api/types/sopretypes';
 import oltenPlan2026 from '$background/data/jahrestourenplaene/olten-2026.json';
+import oltenPlan2027 from '$background/data/jahrestourenplaene/olten-2027.json';
 import baselPlan2026 from '$background/data/jahrestourenplaene/basel-2026.json';
+import baselPlan2027 from '$background/data/jahrestourenplaene/basel-2027.json';
 import aargauPlan2026 from '$background/data/jahrestourenplaene/aarau-2026.json';
+import aargauPlan2027 from '$background/data/jahrestourenplaene/aarau-2027.json';
 
 /** Die im Repo mitgelieferten Plaene. */
 const GEBUENDELTE_PLAENE: JahrestourenplanDatei[] = [
 	oltenPlan2026 as JahrestourenplanDatei,
+	oltenPlan2027 as JahrestourenplanDatei,
 	baselPlan2026 as JahrestourenplanDatei,
-	aargauPlan2026 as JahrestourenplanDatei
+	baselPlan2027 as JahrestourenplanDatei,
+	aargauPlan2026 as JahrestourenplanDatei,
+	aargauPlan2027 as JahrestourenplanDatei
 ];
 
 /**
