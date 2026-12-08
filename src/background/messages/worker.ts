@@ -1,6 +1,16 @@
 import type { QueryMessage, PostCommandMessage, DeleteCommandMessage } from './db';
 
 export type WorkerMessageRegistry = {
+	/** Antwortet sofort, sobald der Service Worker Nachrichten annimmt. */
+	PING: {
+		payload: undefined;
+		response: { success: boolean; dbReady: boolean };
+	};
+	/** Antwortet, sobald die Datenbank im Offscreen-Dokument initialisiert ist. */
+	WAIT_FOR_DB: {
+		payload: undefined;
+		response: { success: boolean; error?: string };
+	};
 	SYNC_API_WORKER: {
 		payload: undefined;
 		response: { success: boolean; error?: string };

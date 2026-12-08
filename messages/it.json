@@ -234,5 +234,14 @@
 	"employee_glz_import_error": "Errore durante l'importazione del giustificativo orario: {error}",
 	"employee_glz_import_name_warnung": "Il report appartiene a «{report}», il dipendente si chiama «{mitarbeiter}». Importare comunque?",
 	"employee_glz_import_eintrag": "{monat}: {tage} giorni, saldo SAP {saldo} h",
-	"employee_glz_import_loeschen": "Elimina importazione"
+	"employee_glz_import_loeschen": "Elimina importazione",
+
+	"loading_connecting": "Connessione al servizio in background...",
+	"loading_initializing_db": "Inizializzazione del database...",
+	"loading_preparing": "Preparazione dell'app...",
+	"loading_error_title": "Impossibile avviare l'app",
+	"loading_error_hint": "La connessione al servizio in background o l'inizializzazione del database non è riuscita.",
+	"loading_error_timeout": "Il servizio in background non risponde.",
+	"loading_error_unknown": "Errore sconosciuto",
+	"loading_retry": "Riprova"
 }

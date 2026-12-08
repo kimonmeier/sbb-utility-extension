@@ -50,14 +50,38 @@ import {
 	vorschlagUebertrag
 } from './caluclations/glz/store';
 
+/**
+ * Der Service Worker kann nach einem Neustart erneut INIT_DB schicken, waehrend
+ * dieses Dokument weiterlaeuft. Die Initialisierung laeuft deshalb nur einmal;
+ * spaetere Aufrufe warten auf dasselbe Ergebnis.
+ */
+let initDbPromise: Promise<{ success: boolean; error?: string }> | null = null;
+let keepAliveStarted = false;
+
+function initDbOnce() {
+	initDbPromise ??= initDatabaseAndMigrate()
+		.then(() => {
+			if (!keepAliveStarted) {
+				keepAliveStarted = true;
+				setInterval(async () => {
+					await sendWorkerMessage('KEEP_ALIVE');
+				}, 15000);
+			}
+			return { success: true };
+		})
+		.catch((error) => {
+			console.error('Error initializing database:', error);
+			// Beim naechsten Versuch neu starten statt den Fehler festzuhalten.
+			initDbPromise = null;
+			return { success: false, error: String(error) };
+		});
+
+	return initDbPromise;
+}
+
 createOffscreenListener({
 	INIT_DB: async () => {
-		await initDatabaseAndMigrate();
-
-		setInterval(async () => {
-			await sendWorkerMessage('KEEP_ALIVE');
-		}, 15000);
-		return { success: true };
+		return await initDbOnce();
 	},
 	SYNC_API: async (payload) => {
 		console.log('Syncing with API');

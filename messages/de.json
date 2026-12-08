@@ -275,5 +275,14 @@
 	"employee_glz_import_error": "Fehler beim Import des Zeitnachweises: {error}",
 	"employee_glz_import_name_warnung": "Der Report gehört zu «{report}», der Mitarbeiter heisst «{mitarbeiter}». Trotzdem importieren?",
 	"employee_glz_import_eintrag": "{monat}: {tage} Tage, Saldo SAP {saldo} h",
-	"employee_glz_import_loeschen": "Import löschen"
+	"employee_glz_import_loeschen": "Import löschen",
+
+	"loading_connecting": "Verbindung zum Hintergrunddienst wird hergestellt...",
+	"loading_initializing_db": "Datenbank wird initialisiert...",
+	"loading_preparing": "App wird vorbereitet...",
+	"loading_error_title": "Die App konnte nicht gestartet werden",
+	"loading_error_hint": "Die Verbindung zum Hintergrunddienst oder die Initialisierung der Datenbank ist fehlgeschlagen.",
+	"loading_error_timeout": "Der Hintergrunddienst antwortet nicht.",
+	"loading_error_unknown": "Unbekannter Fehler",
+	"loading_retry": "Erneut versuchen"
 }
