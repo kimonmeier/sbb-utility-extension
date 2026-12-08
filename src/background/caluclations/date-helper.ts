@@ -63,20 +63,41 @@ export function getTimeZoneOffsetMinutes(date: Date, timeZone: string): number {
 	return (asUtc - date.getTime()) / 60_000;
 }
 
+const ISO_DATE_TIME = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/;
+/** SopreWEB liefert z.B. `lastEdit` als "04.01.26 10:30" und Abwesenheiten als "30.11.26". */
+const DOTTED_DATE_TIME = /^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/;
+
+/** Zerlegt den Wert in [Jahr, Monat, Tag, Stunde?, Minute?, Sekunde?]. */
+function splitDateTime(value: string): (string | undefined)[] | null {
+	const iso = value.match(ISO_DATE_TIME);
+	if (iso) {
+		return iso.slice(1);
+	}
+
+	const dotted = value.match(DOTTED_DATE_TIME);
+	if (dotted) {
+		const [, day, month, year, ...time] = dotted;
+		const fullYear = year.length === 2 ? `20${year}` : year;
+		return [fullYear, month, day, ...time];
+	}
+
+	return null;
+}
+
 /**
  * Wandelt ein Datum bzw. eine Datumszeit aus der SBB-API in den Zeitpunkt um,
  * den sie in Europe/Zurich bezeichnet. Ein reines Datum wird damit zur lokalen
  * Mitternacht -- und genau so liegen die Touren in der Datenbank.
+ *
+ * Akzeptiert "YYYY-MM-DD[ HH:mm[:ss]]" und "DD.MM.YY[YY][ HH:mm[:ss]]".
  */
 export function parseZonedDateTime(value: string): Date {
-	const match = value
-		.trim()
-		.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
-	if (!match) {
+	const parts = splitDateTime(value.trim());
+	if (!parts) {
 		throw new Error(`Unrecognized date/time value from SBB API: "${value}"`);
 	}
 
-	const [, year, month, day, hour, minute, second] = match;
+	const [year, month, day, hour, minute, second] = parts;
 	const utcGuess = Date.UTC(
 		Number(year),
 		Number(month) - 1,
